@@ -1,0 +1,6 @@
+supabase==2.7.4
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+python-dotenv

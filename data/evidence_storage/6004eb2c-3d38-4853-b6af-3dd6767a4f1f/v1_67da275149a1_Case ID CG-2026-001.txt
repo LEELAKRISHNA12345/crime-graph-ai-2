@@ -1,0 +1,119 @@
+Case ID: CG-2026-002
+Crime: Suspected theft
+Location: Green Mart, Bengaluru
+Date: 4 November 2026
+Missing amount: ₹20,000
+Investigation status: Open
+1. Crime story
+On 4 November, the owner of Green Mart discovered that an envelope containing ₹20,000 was missing from the office drawer.
+
+The envelope had been placed inside the drawer at 7:00 PM. At approximately 8:30 PM, the owner returned to collect it and discovered it was gone.
+
+There were four people present at the shop during that period.
+2. People involved
+ID	Name	Role
+P01	Ramesh	Shop owner
+P02	Kiran	Cashier
+P03	Manoj	Security guard
+P04	Ajay	Delivery worker
+
+3. Evidence records
+E01 — CCTV Report
+
+At 7:42 PM, Kiran was seen walking towards the office corridor.
+
+The camera did not capture what happened inside the office.
+
+E02 — Access Log
+
+The office door was opened at 7:50 PM using an employee access card. The log identifies the card but does not establish who physically used it.
+
+E03 — Witness Statement
+
+A customer reported seeing Ajay near the office corridor at approximately 8:00 PM.
+
+The customer's exact observation has not yet been independently verified.
+
+E04 — Fingerprint Report
+
+A partial fingerprint was discovered on the office drawer.
+
+No confirmed fingerprint identification has been made.
+
+E05 — Security Report
+
+Manoj reported that he briefly left his security desk between 7:55 PM and 8:05 PM to inspect the shop entrance.
+
+E06 — Inventory Report
+
+The owner confirmed that the envelope contained ₹20,000 at 7:00 PM. The amount has not been independently counted or documented.
+4. Timeline
+Time	Event
+7:00 PM	Ramesh places the envelope in the drawer
+7:42 PM	Kiran enters the office corridor
+7:50 PM	Employee access card opens office door
+7:55 PM	Manoj leaves the security desk
+8:00 PM	Customer reportedly sees Ajay near the corridor
+8:05 PM	Manoj returns to security desk
+8:30 PM	Ramesh discovers the envelope missing
+
+5. Short investigation reports
+Report R01 — Owner's Statement
+
+Ramesh says he placed the money in the drawer and locked it. He believes only authorized employees could access the office.
+
+Report R02 — Security Statement
+
+Manoj says he did not enter the office and that his absence from the security desk was brief.
+
+Report R03 — Cashier's Statement
+
+Kiran says he went towards the office to collect a register but did not open the drawer.
+6. Tasks for your CrimeGraph AI
+Test whether your application can:
+1. Extract all four people and their roles.
+2. Extract all six evidence records.
+3. Connect evidence to relevant people without assuming guilt.
+4. Reconstruct the timeline.
+5. Detect contradictions and inconsistencies.
+6. Identify missing evidence.
+7. Generate alternative hypotheses.
+8. Build a person-wise evidence graph.
+9. Generate a source-cited investigation summary.
+10. Explain what additional information is needed.
+7. Test prompt for your AI
+Paste this into your CrimeGraph AI live chat:
+Analyze investigation CG-2026-002.
+
+Identify all four people and their roles.
+Analyze all six evidence records.
+Build a person-wise evidence relationship graph.
+Reconstruct the timeline.
+Identify contradictions and missing information.
+Generate at least three alternative hypotheses.
+
+Explain which findings are verified, unverified,
+assumed, or AI-generated hypotheses.
+
+Cite the evidence ID supporting every finding.
+Do not invent evidence or probabilities.
+Do not declare anyone guilty.
+
+Finish with an investigation summary and
+recommended next investigative steps.
+
+
+**The Lindbergh Baby Kidnapping (1932)**
+
+On the night of March 1, 1932, 20-month-old Charles Augustus Lindbergh Jr., son of famed aviator Charles Lindbergh, was kidnapped from his nursery in East Amwell, New Jersey.
+
+### Key Evidence Collected:
+
+* **The Wooden Ladder:** Investigators found a homemade three-section wooden ladder near the scene. Wood expert Arthur Koehler traced the lumber's physical characteristics, grain patterns, and mill marks back to a specific lumberyard in the Bronx, New York.
+* **The Ransom Note:** A handwritten note demanding $50,000 was left on the nursery window sill. Handwriting analysts matched the handwriting to suspect Bruno Richard Hauptmann.
+* **Gold Certificates:** The ransom was paid in marked U.S. Gold Certificates. In September 1934, a gas station attendant wrote down the license plate of a customer who paid with one of these bills.
+* **Physical Proof:** The license plate led police to Bruno Richard Hauptmann. Upon searching his garage, investigators discovered over $13,000 of the marked ransom money. Additionally, wood taken from Hauptmann's attic floor matched the exact grain, tool marks, and nail holes of the ladder used in the crime.
+
+### Resolution:
+
+Confronted with the physical, forensic, and financial evidence, Hauptmann was arrested, tried, and convicted in 1935.

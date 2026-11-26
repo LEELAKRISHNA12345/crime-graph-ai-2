@@ -1,0 +1,349 @@
+CRIMEGRAPH AI - HISTORICAL RESEARCH REFERENCE 01
+INVESTIGATION METHODS, CASE PATTERNS, AND EVIDENCE-LED WORKFLOW
+Document type: General investigative-method reference
+Version: 1.0
+Prepared: 06 November 2026
+Jurisdiction focus: India, with general investigative principles
+
+PURPOSE
+This reference describes common investigative pathways and a disciplined workflow for examining an alleged offence. It is intended for retrieval-augmented research (RAG), investigator support, and software testing. It is not a police procedure manual, legal opinion, or substitute for trained investigators, forensic experts, prosecutors, or courts.
+
+IMPORTANT LIMITS
+1. There is no single pattern that solves every crime. Investigative steps depend on the offence, available information, urgency, applicable law, and the risks of evidence loss.
+2. A lead is not proof. A suspect, motive, opportunity, presence, association, or prior record does not by itself establish that a person committed an offence.
+3. The system must distinguish an allegation, an investigative lead, an observed fact, an expert opinion, a court finding, and an AI-generated hypothesis.
+4. Do not state that a suspect is guilty. The AI can assess how strongly specific propositions are supported and identify gaps; guilt is for the competent court to determine under the applicable law.
+5. Never invent evidence, source passages, page numbers, laboratory results, legal rules, or case outcomes.
+
+============================================================
+A. GENERAL INVESTIGATION WORKFLOW
+============================================================
+
+STEP A1 - RECEIVE AND REGISTER THE INFORMATION
+Capture:
+- case_id and jurisdiction;
+- reported offence and the exact source of the report;
+- date/time reported and the best-known incident time window;
+- incident location and how it was identified;
+- complainant, victim, witnesses, and other named persons, with roles kept distinct;
+- immediate safety, medical, safeguarding, and evidence-preservation concerns;
+- applicable procedural law and the date of the alleged conduct.
+
+Record uncertainty explicitly. For example, store "incident_time_start" and "incident_time_end" if the exact time is not known. Do not convert an estimate into an exact timestamp.
+
+STEP A2 - PROTECT, DOCUMENT, AND EXAMINE THE SCENE
+Subject to lawful authority and trained personnel:
+- address immediate danger and medical needs;
+- protect the scene from unnecessary access or disturbance;
+- maintain an access log;
+- photograph and video the scene before moving items where practicable;
+- create a sketch or measured plan where useful;
+- record the location, condition, orientation, and context of each item;
+- identify possible transient evidence and prioritize its preservation;
+- collect, package, label, seal, transport, and store items using suitable procedures;
+- record every transfer and handler in the chain-of-custody record.
+
+A scene record should explain who did what, when, where, using which method, and under what authority. A photograph of an item without context, scale, provenance, or collection record may have limited interpretive value.
+
+STEP A3 - BUILD AN INITIAL EVENT TIMELINE
+Create a time-ordered list containing:
+- reported event;
+- independently recorded events;
+- witness-reported events;
+- digital timestamps;
+- physical or forensic observations;
+- investigative actions and collection times.
+
+For every entry, store the source, the clock/time zone if relevant, the precision of the time, and whether it is an event time or a record-creation time. Do not treat a device timestamp as automatically accurate; check clock drift, time-zone settings, system configuration, and source reliability where relevant.
+
+STEP A4 - DEVELOP MULTIPLE EXPLANATIONS
+Create at least one primary working hypothesis and reasonable alternatives. Examples:
+- the reported event occurred as initially described;
+- an event occurred but the responsible person is not yet identified;
+- an innocent or accidental explanation fits the available facts;
+- a witness, device, or record may be mistaken or incomplete;
+- more than one person may have participated in different roles.
+
+For each hypothesis, list:
+- facts it explains;
+- facts it does not explain;
+- evidence that would be expected if it were true;
+- evidence that would be unexpected if it were true;
+- tests or records that could distinguish it from alternatives.
+
+Do not develop only one theory and then interpret every new item to support it. Actively seek disconfirming evidence.
+
+STEP A5 - PLAN AND CONDUCT EVIDENCE COLLECTION
+Create an evidence plan tied to specific questions. Examples:
+- Who had access to the relevant location?
+- What activity is visible on a camera, and what is outside its field of view?
+- Does a digital record show an account, a device, or a human user? These are not necessarily the same.
+- Does a forensic result support contact, source association, or a more limited proposition?
+- What independent source could corroborate or contradict a witness account?
+
+Use lawful, proportionate methods and appropriately qualified personnel. Preserve original material and record methods, tools, settings, dates, operators, and limitations.
+
+STEP A6 - ANALYZE EACH ITEM IN CONTEXT
+For every item, document:
+- what the item is;
+- where it came from;
+- who collected or supplied it;
+- when and how it was obtained;
+- the proposition it may support;
+- alternative explanations;
+- limitations and reliability concerns;
+- links to other evidence;
+- whether an expert interpretation is needed.
+
+Do not overstate what a result proves. For example, a fingerprint association may support contact with a surface, but does not automatically establish when the contact occurred or why it occurred. A device being at a location does not necessarily establish which person carried it.
+
+STEP A7 - RECONSTRUCT, COMPARE, AND CHALLENGE THE TIMELINE
+Compare witness accounts, video, access records, transactions, phone/device records, transport records, and physical observations where lawfully available. Identify:
+- confirmed time points;
+- estimated time points;
+- conflicting time points;
+- missing intervals;
+- records with uncertain clocks or provenance;
+- events that are independent versus derived from the same underlying source.
+
+A contradiction is a question to investigate, not automatic proof that a person lied. Explain whether it is material, whether the sources use comparable time definitions, and whether an innocent explanation exists.
+
+STEP A8 - REVIEW THE WHOLE CASE AND IDENTIFY GAPS
+Ask:
+- Are all material elements of the alleged offence supported by evidence?
+- Is identity supported by evidence that is reliable and properly linked to the person?
+- Are important items independently corroborated?
+- Have alternative explanations been tested fairly?
+- Is any evidence missing, contaminated, disputed, or not yet examined?
+- Are expert conclusions within the expert's stated scope?
+- Can every important statement in the report be traced to a source?
+
+STEP A9 - PREPARE A SOURCE-TRACEABLE REPORT
+Separate:
+1. established observations;
+2. witness or party allegations;
+3. documentary or digital records;
+4. expert opinions and limitations;
+5. investigative inferences;
+6. competing hypotheses;
+7. unresolved questions;
+8. actions completed and proposed next steps.
+
+The report should state what the evidence supports and what it does not support. It should not turn an investigative theory into a finding of guilt.
+
+============================================================
+B. COMMON INVESTIGATIVE PATHWAYS
+============================================================
+These are categories of evidence and inquiry, not guaranteed methods of solving a case. More than one pathway may be relevant in the same investigation.
+
+PATTERN B1 - WITNESS / VICTIM ACCOUNT
+Typical material:
+- first report and later statements;
+- opportunity to observe;
+- viewing distance, lighting, duration, stress, and obstructions;
+- prior familiarity with people or objects;
+- contemporaneous notes or communications;
+- independent corroboration or contradiction.
+
+Analytical questions:
+- What did the witness personally perceive versus learn from another person?
+- When was the account first recorded?
+- Did the account change, and is the change material?
+- Could memory, suggestion, stress, language, or poor viewing conditions explain differences?
+- What independent evidence tests the account?
+
+Do not treat confidence, emotion, or consistency alone as proof of accuracy.
+
+PATTERN B2 - PHYSICAL / FORENSIC EVIDENCE
+Examples include fingerprints, DNA, footwear impressions, toolmarks, trace material, fibres, blood or other biological material, firearms-related evidence, and medical or pathology findings.
+
+Analytical questions:
+- Was the item collected and preserved correctly?
+- Is the sample suitable and sufficient for the examination?
+- What exact proposition does the test support?
+- Does the result identify a source, indicate an association, or merely fail to exclude a source?
+- What are the method's limitations, error risks, and alternative explanations?
+- Is the interpretation made by a qualified expert and reported with appropriate limitations?
+
+A forensic association does not automatically prove when, why, or during which event material was deposited. Do not independently declare a match from raw data; use the validated expert report.
+
+PATTERN B3 - CCTV / VIDEO / IMAGE MATERIAL
+Record:
+- original file or device source;
+- custodian and acquisition method;
+- date/time settings and possible clock offset;
+- camera position, field of view, blind areas, resolution, frame rate, and image quality;
+- continuity and any export or conversion steps;
+- the exact timestamp and frame supporting each observation.
+
+Describe observable attributes and actions. Do not identify a person solely from a low-quality image or unsupported facial comparison. Distinguish "a person wearing a red jacket appears in frame" from "the suspect is present" unless identity is independently established.
+
+PATTERN B4 - DIGITAL / COMMUNICATION / DEVICE RECORDS
+Examples include call-detail records, messages, emails, application logs, device artifacts, access logs, location records, and account activity.
+
+Analytical questions:
+- What system generated the record?
+- Does it identify an account, device, network endpoint, or human user?
+- Is the record complete and authentic, and are the time settings understood?
+- Could sharing, automation, remote access, spoofing, or another user explain the activity?
+- Is the record lawfully obtained and preserved in a form that meets applicable requirements?
+
+Electronic or digital material must not be assumed admissible merely because it exists. Apply the relevant rules and certification requirements, including the Bharatiya Sakshya Adhiniyam, 2023 where applicable.
+
+PATTERN B5 - FINANCIAL / TRANSACTIONAL RECORDS
+Examples include bank entries, payment records, invoices, cash records, refunds, transfers, and business ledgers.
+
+Analytical questions:
+- Who owns or controls the account, and who actually initiated the transaction?
+- Is the transaction unusual compared with a verified baseline?
+- Is there a legitimate business, personal, or mistaken-payment explanation?
+- Are amounts, dates, references, counterparties, and source records consistent?
+- Does the record show a transaction, or does it prove a criminal purpose? These are different propositions.
+
+Do not infer criminal intent from a payment alone.
+
+PATTERN B6 - LOCATION / ACCESS / MOVEMENT RECORDS
+Examples include entry logs, access-card events, lawful location records, toll or transport records, and camera observations.
+
+Analytical questions:
+- Does the record show a person's presence, a device's presence, or a credential's use?
+- Could a card, device, vehicle, or account have been shared or used by another person?
+- How accurate is the location and time resolution?
+- Is there independent corroboration?
+- Does the timing fit the known travel constraints?
+
+Access opportunity is not proof of entry, and presence is not proof of participation.
+
+PATTERN B7 - DOCUMENT / HANDWRITING / SIGNATURE / RECORD EXAMINATION
+Preserve original documents or reliable copies; record provenance, custody, metadata, and acquisition. Compare like with like through qualified examination. A signature appearing on a document does not by itself show that the signer understood, authorized, or acted dishonestly in relation to the document.
+
+PATTERN B8 - CIRCUMSTANTIAL EVIDENCE
+A case may rely on a combination of circumstances rather than a direct eyewitness. The investigator should:
+- define each individual circumstance precisely;
+- prove the source and reliability of each circumstance;
+- ask whether it is consistent with the proposed explanation;
+- test whether it also fits an innocent or alternative explanation;
+- identify missing links and independent corroboration;
+- avoid counting several records derived from one source as independent corroboration.
+
+A connected narrative is not enough. Each material link must be supported, and the totality must be assessed under the applicable law by the competent decision-maker.
+
+PATTERN B9 - ADMISSION / CONFESSION / INTERVIEW MATERIAL
+Record the exact words, context, date/time, persons present, method of recording, voluntariness issues, and any corroboration. Do not encourage coercion, threats, inducements, or leading questions. Do not assume that an alleged confession is true or legally usable. In India, the Bharatiya Sakshya Adhiniyam, 2023 contains specific provisions concerning confessions and expert evidence; the applicable legal rules must be checked by qualified legal professionals.
+
+PATTERN B10 - COORDINATED / MULTI-PERSON EVENT
+Separate each person's alleged role and the evidence for it. Do not assume that association, communication, family relationship, employment, or presence proves common intention or conspiracy. Map the evidence for each person and each alleged act independently.
+
+============================================================
+C. EVIDENCE QUALITY AND PROVENANCE RECORD
+============================================================
+For each evidence item, store these fields where available:
+- evidence_id
+- case_id
+- evidence_type
+- short_description
+- original_filename_or_record_id
+- source_person_or_system
+- collection_or_acquisition_method
+- collection_datetime_with_timezone
+- collection_location
+- collector_or_operator
+- original_hash_sha256 (integrity reference, not proof of authenticity)
+- storage_location
+- seal_or_package_id
+- chain_of_custody_events
+- examination_requested
+- examination_method_and_version
+- examiner_name_and_qualification
+- result_verbatim_or_report_reference
+- interpretation_scope
+- limitations
+- contamination_or_integrity_concerns
+- verification_status
+- source_document_id
+- page_number_or_timestamp
+
+Recommended status values:
+REPORTED - someone has reported or alleged this information.
+OBSERVED - directly observed and recorded, with source details.
+DOCUMENTED - appears in a record whose provenance is recorded; truth and meaning may still need assessment.
+EXPERT_REPORTED - an expert report states this result; preserve its scope and caveats.
+CORROBORATED - supported by at least one genuinely independent source; record the sources.
+DISPUTED - material conflict or reliability challenge exists.
+UNVERIFIED - not independently checked.
+EXCLUDED_OR_REJECTED - excluded or rejected by an authorized decision-maker, with reason and source.
+AI_HYPOTHESIS - generated analytical possibility, never treated as evidence.
+
+Do not use a single "verified" flag to hide important differences between authenticity, accuracy, relevance, admissibility, and weight. These are distinct questions.
+
+============================================================
+D. HOW CRIMEGRAPH AI SHOULD REPRESENT A CASE
+============================================================
+Recommended core objects:
+CASE: identity, jurisdiction, incident window, alleged offences, status, source list.
+PERSON: identifier, role(s), source-backed attributes, disputed identity links.
+EVENT: time or interval, place, description, source, time precision.
+EVIDENCE: item identity, provenance, custody, examination, limitations.
+STATEMENT: speaker, date, exact source, account type, direct/indirect knowledge.
+RELATIONSHIP: entity A, relation, entity B, supporting source, status, alternative explanation.
+HYPOTHESIS: proposed explanation, supporting evidence, contradicting evidence, tests, status.
+FINDING: proposition, evidence references, caveats, reviewer, review date.
+
+Every extracted person, event, relationship, and factual proposition must carry a source reference to the original file and page, paragraph, timestamp, or record identifier. If no source location is available, mark it as missing rather than inventing one.
+
+============================================================
+E. REQUIRED RAG ANSWER FORMAT
+============================================================
+When asked a question about a case, return:
+1. DIRECT ANSWER - only what the retrieved sources support.
+2. SUPPORTED FACTS - individually numbered propositions with case/document/page references.
+3. REASONING - explain how the facts relate to the question without overstating them.
+4. ALTERNATIVE EXPLANATIONS - reasonable alternatives not ruled out by the sources.
+5. CONTRADICTIONS - conflicts between sources, with references.
+6. MISSING INFORMATION - records or examinations needed to answer more confidently.
+7. LIMITATIONS - extraction, source quality, expert, legal, or retrieval limitations.
+8. STATUS - supported / partly supported / disputed / insufficient source information.
+
+If the answer depends on a legal rule, identify the jurisdiction and date. Retrieve the actual legal source and check whether the rule applies to the relevant date and proceeding. Do not rely on a generic summary alone.
+
+============================================================
+F. INDIA - LEGAL REFERENCE POINTS (CHECK CURRENT LAW)
+============================================================
+The Bharatiya Nagarik Suraksha Sanhita, 2023 (BNSS) includes provisions concerning police investigation and procedure. Sections 175 and 176 address police power to investigate cognizable cases and procedure for investigation. Section 193 addresses the police report on completion of investigation. The exact text and applicability must be checked for the case and date.
+
+The Bharatiya Sakshya Adhiniyam, 2023 (BSA) includes provisions on expert opinions (section 39) and electronic/digital records (sections 61-63). Section 61 expressly makes the treatment of electronic/digital records subject to section 63. The AI must not conclude that a digital record is admissible merely because it was uploaded or hashed.
+
+The new criminal laws came into force on 1 July 2024. For conduct or proceedings involving earlier dates, transitional rules and the applicable predecessor law must be checked. Do not automatically apply a current section number to an older case.
+
+This document does not interpret the full statutes. Seek qualified Indian legal advice for an actual investigation or court proceeding.
+
+============================================================
+G. QUALITY TEST QUESTIONS FOR THE RAG AGENT
+============================================================
+- What is directly observed, and what is only alleged?
+- Which evidence item supports the proposition that a person was at the location?
+- Does the record identify a person, a device, an account, or only a credential?
+- What alternative explanations remain for this forensic association?
+- Which timeline entries rely on the same original source?
+- What evidence contradicts the leading hypothesis?
+- What is the source page for this statement?
+- What additional evidence would distinguish the competing hypotheses?
+- Does the record establish motive, opportunity, presence, identity, or conduct? Do not conflate these propositions.
+- What cannot be concluded from the available material?
+
+============================================================
+H. SOURCE REFERENCES
+============================================================
+1. National Institute of Justice, Crime Scene Investigation. Describes scene documentation, photography, measurements, forensic evidence collection, and chain of custody.
+   https://nij.ojp.gov/topics/law-enforcement/investigations/crime-scene
+
+2. Office of Justice Programs / National Institute of Justice, Crime Scene Investigation: A Guide for Law Enforcement (2013). Covers initial response, scene documentation, processing, recording, and submission of evidence.
+   https://www.ojp.gov/library/publications/crime-scene-investigation-guide-law-enforcement
+
+3. Government of India, Bharatiya Nagarik Suraksha Sanhita, 2023, official text / Bureau of Police Research & Development handbook.
+   https://bprd.nic.in/uploads/pdf/Final_BNSS.pdf
+
+4. Government of India, Bharatiya Sakshya Adhiniyam, 2023, India Code official text.
+   https://www.indiacode.nic.in/indiacode/bitstream/123456789/20063/1/aa202347.pdf
+
+END OF REFERENCE 01

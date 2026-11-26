@@ -1,0 +1,1 @@
+Case HC-2024-B02. Spoofed bank authorization codes diverted wire transfer.

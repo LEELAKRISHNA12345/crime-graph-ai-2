@@ -1,0 +1,3 @@
+timestamp,event,credential_id,assigned_to,result
+2026-11-12 22:14:58,Gate 4 Access,CARD-8819,Dr Aris Thorne,Accepted
+2026-11-12 22:18:31,Vault C Override,SYS-OVR-17,Unknown,Recorded

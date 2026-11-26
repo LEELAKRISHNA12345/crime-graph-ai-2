@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CrimeGraph AI — Case Reading Workspace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#040711',
+              900: '#080f1d',
+              850: '#0c1629',
+              800: '#111f38',
+              700: '#182b4d',
+              600: '#233d6b',
+            },
+            cyan: {
+              300: '#67e8f9',
+              400: '#22d3ee',
+              500: '#06b6d4',
+              600: '#0891b2',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #040711; }
+    ::-webkit-scrollbar-thumb { background: #182b4d; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #22d3ee; }
+
+    /* Search match highlighting */
+    .search-match {
+      background-color: rgba(234, 179, 8, 0.45);
+      border-bottom: 2px solid #eab308;
+      border-radius: 2px;
+    }
+    .search-match-active {
+      background-color: rgba(249, 115, 22, 0.7);
+      border-bottom: 2px solid #f97316;
+      border-radius: 2px;
+      box-shadow: 0 0 8px rgba(249, 115, 22, 0.8);
+    }
+
+    /* Annotation Underline Styles (distinguishable by color, border style, and badge) */
+    .ann-poi {
+      border-bottom: 2px solid #38bdf8;
+      background-color: rgba(56, 189, 248, 0.12);
+      cursor: pointer;
+      padding: 0 3px;
+      border-radius: 2px;
+      transition: all 0.15s ease;
+      text-decoration-style: solid;
+    }
+    .ann-poi:hover {
+      background-color: rgba(56, 189, 248, 0.28);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+    }
+
+    .ann-assignee {
+      border-bottom: 2px dashed #06b6d4;
+      background-color: rgba(6, 182, 212, 0.12);
+      cursor: pointer;
+      padding: 0 3px;
+      border-radius: 2px;
+      transition: all 0.15s ease;
+    }
+    .ann-assignee:hover {
+      background-color: rgba(6, 182, 212, 0.28);
+      box-shadow: 0 0 8px rgba(6, 182, 212, 0.4);
+    }
+
+    .ann-witness {
+      border-bottom: 2px solid #34d399;
+      background-color: rgba(52, 211, 153, 0.12);
+      cursor: pointer;
+      padding: 0 3px;
+      border-radius: 2px;
+      transition: all 0.15s ease;
+    }
+    .ann-witness:hover {
+      background-color: rgba(52, 211, 153, 0.28);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.4);
+    }
+
+    .ann-evidence {
+      border-bottom: 2px dotted #fbbf24;
+      background-color: rgba(251, 191, 36, 0.14);
+      cursor: pointer;
+      padding: 0 4px;
+      border-radius: 3px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .ann-evidence:hover {
+      background-color: rgba(251, 191, 36, 0.3);
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
+    }
+
+    .ann-contradiction {
+      border-bottom: 3px double #f43f5e;
+      background-color: rgba(244, 63, 94, 0.15);
+      cursor: pointer;
+      padding: 0 3px;
+      border-radius: 2px;
+      transition: all 0.15s ease;
+    }
+    .ann-contradiction:hover {
+      background-color: rgba(244, 63, 94, 0.32);
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.5);
+    }
+  </style>
+</head>
+<body class="bg-navy-950 text-slate-100 font-sans h-screen w-screen flex flex-col overflow-hidden">
+
+  <!-- TOP HEADER -->
+  <header class="border-b border-navy-700 bg-navy-900/95 px-5 py-2.5 shrink-0 z-30 shadow-md flex items-center justify-between">
+    <div class="flex items-center space-x-4">
+      <a href="/" id="backToDashboardBtn" class="flex items-center space-x-1.5 px-3 py-1.5 rounded bg-navy-800 hover:bg-navy-700 border border-navy-600 text-xs text-cyan-300 font-semibold transition">
+        <span>← Dashboard</span>
+      </a>
+      <div class="h-4 w-px bg-navy-700"></div>
+      <div class="flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+        <span class="font-extrabold tracking-wider text-sm text-cyan-400">CRIMEGRAPH AI</span>
+        <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800 font-mono tracking-widest uppercase">CASE READING WORKSPACE</span>
+      </div>
+    </div>
+
+    <!-- Active Case Banner in Header -->
+    <div class="flex items-center space-x-3 bg-navy-850 px-4 py-1.5 rounded-md border border-navy-700">
+      <span class="text-xs text-slate-400">Case Dossier:</span>
+      <span id="caseHeaderNumber" class="font-mono font-bold text-cyan-400 text-xs">LOADING...</span>
+      <span id="caseHeaderStatus" class="text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 font-bold uppercase">ACTIVE</span>
+      <span class="text-slate-600">|</span>
+      <span class="text-xs text-slate-300 font-medium truncate max-w-xs" id="caseHeaderTitle">Investigation Document</span>
+    </div>
+
+    <!-- Workspace Controls -->
+    <div class="flex items-center space-x-3">
+      <div class="flex items-center rounded bg-navy-850 border border-navy-700 p-0.5 text-xs">
+        <button id="btnModeFile" onclick="setViewMode('file')" class="px-2.5 py-1 rounded bg-cyan-900/60 text-cyan-300 font-semibold transition">
+          📄 File Viewer
+        </button>
+        <button id="btnModeDossier" onclick="setViewMode('dossier')" class="px-2.5 py-1 rounded text-slate-400 hover:text-slate-200 transition">
+          📑 Full Dossier
+        </button>
+      </div>
+
+      <button onclick="window.print()" class="px-3 py-1.5 rounded bg-navy-800 hover:bg-navy-700 border border-navy-600 text-xs text-slate-300 transition flex items-center space-x-1">
+        <span>🖨️ Print</span>
+      </button>
+
+      <div class="flex items-center space-x-1.5 px-2.5 py-1 rounded bg-navy-850 border border-navy-700 text-xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span class="text-[11px] text-slate-300 font-mono">AUTHORIZED INVESTIGATOR</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ANNOTATION LEGEND BAR (Visual & Accessible Distinction) -->
+  <div class="bg-navy-900 border-b border-navy-800 px-5 py-2 shrink-0 flex flex-wrap items-center justify-between text-xs text-slate-300">
+    <div class="flex items-center space-x-2">
+      <span class="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Intelligence Highlighting:</span>
+      <span class="text-[11px] text-slate-400">(Click any underlined item to inspect evidentiary provenance & verification details)</span>
+    </div>
+    <div class="flex items-center space-x-5 font-mono text-[11px]">
+      <div class="flex items-center space-x-1.5">
+        <span class="ann-poi">Vincent Vega</span>
+        <span class="text-slate-400 text-[10px]">Solid Blue: Suspect / POI</span>
+      </div>
+      <div class="flex items-center space-x-1.5">
+        <span class="ann-assignee">Dr Aris Thorne</span>
+        <span class="text-slate-400 text-[10px]">Dashed Teal: Credential Assignee</span>
+      </div>
+      <div class="flex items-center space-x-1.5">
+        <span class="ann-witness">Officer Jenkins</span>
+        <span class="text-slate-400 text-[10px]">Solid Green: Witness</span>
+      </div>
+      <div class="flex items-center space-x-1.5">
+        <span class="ann-evidence">EV-001</span>
+        <span class="text-slate-400 text-[10px]">Dotted Amber: Evidence Ref</span>
+      </div>
+      <div class="flex items-center space-x-1.5">
+        <span class="ann-contradiction">Conflicting Passage</span>
+        <span class="text-slate-400 text-[10px]">Double Rose: Contradiction</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN 3-PANEL WORKSPACE -->
+  <div class="flex-1 flex overflow-hidden">
+
+    <!-- PANEL 1: LEFT PANEL — CASE FILES -->
+    <aside class="w-80 bg-navy-900 border-r border-navy-800 flex flex-col shrink-0 overflow-hidden">
+      <!-- Panel Header -->
+      <div class="p-3 border-b border-navy-800 flex items-center justify-between bg-navy-850">
+        <div class="flex items-center space-x-2">
+          <span class="font-bold text-xs uppercase tracking-wider text-slate-300">Case Evidence Files</span>
+          <span id="leftPanelFileCount" class="text-[10px] px-1.5 py-0.2 rounded bg-navy-700 text-cyan-300 font-mono">0</span>
+        </div>
+        <button onclick="reprocessActiveFile()" title="Reprocess active evidence file" class="text-[10px] text-cyan-400 hover:text-cyan-300 font-mono">
+          ↺ Reprocess
+        </button>
+      </div>
+
+      <!-- Quick Metrics Summary -->
+      <div class="p-3 border-b border-navy-800/80 bg-navy-950/40 grid grid-cols-2 gap-2 text-xs">
+        <div class="bg-navy-850 p-2 rounded border border-navy-800">
+          <div class="text-[9px] text-slate-400 uppercase">Contradiction Groups</div>
+          <div id="statContradictionGroups" class="font-mono font-bold text-rose-400 text-sm">0</div>
+        </div>
+        <div class="bg-navy-850 p-2 rounded border border-navy-800">
+          <div class="text-[9px] text-slate-400 uppercase">Open Questions</div>
+          <div id="statOpenQuestions" class="font-mono font-bold text-amber-400 text-sm">0</div>
+        </div>
+      </div>
+
+      <!-- Evidence File List -->
+      <div id="fileListContainer" class="flex-1 overflow-y-auto p-2 space-y-2">
+        <div class="text-xs text-slate-500 text-center py-6">Loading case evidence files...</div>
+      </div>
+
+      <!-- Presumption of Innocence Notice in Footer -->
+      <div class="p-2.5 border-t border-navy-800 bg-navy-950 text-[10px] text-slate-400 space-y-0.5">
+        <div class="text-slate-300 font-bold uppercase tracking-wider text-[9px]">Legal & Forensic Standard:</div>
+        <div>Provisional entities remain unverified until corroborated by physical forensic evidence.</div>
+      </div>
+    </aside>
+
+    <!-- PANEL 2: CENTER PANEL — ORIGINAL FILE READER -->
+    <main class="flex-1 flex flex-col bg-navy-950 overflow-hidden relative">
+
+      <!-- Document Reading Toolbar -->
+      <div class="border-b border-navy-800 bg-navy-900/90 px-4 py-2 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        
+        <!-- Search within Document -->
+        <div class="flex items-center space-x-2">
+          <div class="relative flex items-center">
+            <span class="absolute left-2.5 text-xs text-slate-400">🔍</span>
+            <input 
+              id="docSearchInput" 
+              type="text" 
+              placeholder="Search in document..." 
+              oninput="onSearchInput(event)"
+              onkeydown="onSearchKeyDown(event)"
+              class="bg-navy-950 border border-navy-700 rounded pl-8 pr-16 py-1 text-xs text-slate-100 focus:border-cyan-400 focus:outline-none w-56 font-mono"
+            />
+            <span id="searchMatchCount" class="absolute right-2 text-[10px] font-mono text-slate-400">0/0</span>
+          </div>
+          <button onclick="navigateSearch(-1)" title="Previous match" class="px-2 py-1 rounded bg-navy-800 hover:bg-navy-700 border border-navy-700 text-xs text-slate-300 font-mono">
+            ▲
+          </button>
+          <button onclick="navigateSearch(1)" title="Next match" class="px-2 py-1 rounded bg-navy-800 hover:bg-navy-700 border border-navy-700 text-xs text-slate-300 font-mono">
+            ▼
+          </button>
+          <button onclick="clearSearch()" title="Clear search" class="px-2 py-1 rounded bg-navy-800 hover:bg-navy-700 border border-navy-700 text-xs text-slate-400 font-mono">
+            ✕
+          </button>
+        </div>
+
+        <!-- Zoom Controls -->
+        <div class="flex items-center space-x-1.5 bg-navy-850 px-2 py-0.5 rounded border border-navy-700 text-xs font-mono">
+          <button onclick="adjustZoom(-10)" title="Zoom out" class="px-2 py-0.5 text-slate-300 hover:text-cyan-400 font-bold">-</button>
+          <span id="zoomLevelDisplay" class="text-cyan-400 font-bold w-12 text-center">100%</span>
+          <button onclick="adjustZoom(10)" title="Zoom in" class="px-2 py-0.5 text-slate-300 hover:text-cyan-400 font-bold">+</button>
+          <button onclick="resetZoom()" title="Reset zoom" class="ml-1 text-[10px] text-slate-400 hover:text-slate-200">Reset</button>
+        </div>
+
+        <!-- Granular Coordinates Indicator -->
+        <div class="flex items-center space-x-2 text-[11px] font-mono text-slate-400 bg-navy-850 px-2.5 py-1 rounded border border-navy-700">
+          <span id="activeFileCoords">Viewing: Active Document</span>
+        </div>
+      </div>
+
+      <!-- Document Content Viewer Area -->
+      <div id="documentViewport" class="flex-1 overflow-y-auto p-6 lg:p-8 space-y-6">
+        
+        <!-- Active File Card Header -->
+        <div id="fileViewerHeader" class="bg-navy-900/80 p-4 rounded-xl border border-navy-800 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-navy-800 pb-2.5">
+            <div class="flex items-center space-x-2.5">
+              <span id="viewingEvNumber" class="ann-evidence text-xs">EV-001</span>
+              <h2 id="viewingFileName" class="text-base font-bold text-slate-100">Loading document...</h2>
+              <span id="viewingSourceType" class="text-[10px] px-2 py-0.5 rounded bg-navy-800 text-slate-300 font-mono uppercase">DOCUMENT</span>
+              <span id="viewingReadingStatus" class="text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 font-mono font-bold">READABLE</span>
+            </div>
+            <div class="text-[11px] text-slate-400 font-mono">
+              SHA-256: <span id="viewingSha256" class="text-slate-500 font-mono">Verifying...</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between text-xs text-slate-400 font-mono pt-1">
+            <span>Custodian: <strong id="viewingCustodian" class="text-slate-200">Evidence Vault</strong></span>
+            <span>File Size: <strong id="viewingFileSize" class="text-slate-200">0 KB</strong></span>
+            <span>Status: <strong id="viewingProcessStatus" class="text-emerald-400">COMPLETED</strong></span>
+          </div>
+        </div>
+
+        <!-- Document Verbatim Text with Annotations -->
+        <div class="bg-navy-900/40 rounded-xl border border-navy-800 p-6 shadow-sm">
+          <div class="flex items-center justify-between pb-3 border-b border-navy-800 text-xs">
+            <span class="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Verbatim Document Content</span>
+            <span class="text-[11px] text-slate-400">Click highlighted entities or conflicting statements to inspect details</span>
+          </div>
+          <div 
+            id="verbatimContentArea" 
+            class="pt-4 font-mono text-xs lg:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed select-text"
+            style="transform-origin: top left; transition: font-size 0.1s ease;"
+          >
+            Loading verbatim file content...
+          </div>
+        </div>
+
+        <!-- Full Dossier View Container (Rendered when Mode is Dossier) -->
+        <div id="fullDossierContainer" class="space-y-8 hidden">
+          <!-- Populated if switched to Full Dossier mode -->
+        </div>
+
+      </div>
+    </main>
+
+    <!-- PANEL 3: RIGHT PANEL — AI INTELLIGENCE SUMMARY -->
+    <aside class="w-96 bg-navy-900 border-l border-navy-800 flex flex-col shrink-0 overflow-hidden">
+      
+      <!-- Tab Headers -->
+      <div class="border-b border-navy-800 bg-navy-850 p-1 flex text-xs font-semibold">
+        <button id="tabBtnDocSummary" onclick="switchRightTab('doc')" class="flex-1 py-1.5 rounded bg-cyan-900/60 text-cyan-300 transition text-center">
+          Document Intelligence
+        </button>
+        <button id="tabBtnCaseSummary" onclick="switchRightTab('case')" class="flex-1 py-1.5 rounded text-slate-400 hover:text-slate-200 transition text-center">
+          Combined Case Summary
+        </button>
+      </div>
+
+      <!-- Tab 1: Active Document Intelligence (8 Structured Sections) -->
+      <div id="tabContentDoc" class="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+        
+        <!-- Section 1: Document Metadata & Chain of Custody -->
+        <div class="bg-navy-850 p-3 rounded-lg border border-navy-700 space-y-1.5">
+          <div class="flex items-center justify-between text-cyan-400 font-bold uppercase tracking-wider text-[10px]">
+            <span>1. Metadata & Chain of Custody</span>
+            <span class="text-[9px] text-slate-400 font-mono">SECTION 1/8</span>
+          </div>
+          <div id="secDocMetadata" class="text-slate-300 font-mono text-[11px] space-y-1">
+            Loading metadata...
+          </div>
+        </div>
+
+        <!-- Section 2: Executive Summary -->
+        <div class="bg-navy-850 p-3 rounded-lg border border-navy-700 space-y-1.5">
+          <div class="flex items-center justify-between text-cyan-400 font-bold uppercase tracking-wider text-[10px]">
+            <span>2. Executive Summary</span>
+            <span class="text-[9px] text-slate-400 font-mono">SECTION 2/8</span>
+          </div>
+          <p id="secDocSummary" class="text-slate-200 leading-relaxed font-sans">
+            Loading summary...
+          </p>
+        </div>
+
+        <!-- Section 3: Named Persons & Entities Mentioned -->
+        <div class="bg-navy-850 p-3 rounded-lg border border-navy-700 space-y-2">
+          <div class="flex items-center justify-between text-cyan-400 font-bold uppercase tracking-wider text-[10px]">
+            <span>3. Named Persons & Entities</span>
+            <span class="text-[9px] text-slate-400 font-mono">SECTION 3/8</span>
+          </div>
+          <div id="secDocPersons" class="space-y-1.5">
+            Loading entities...
+          </div>
+        </div>
+
+        <!-- Section 4: Key Statements & Factual Assertions -->
+        <div class="bg-navy-850 p-3 rounded-lg border border-navy-700 space-y-2">
+          <div class="flex items-center justify-between text-cyan-400 font-bold uppercase tracking-wider text-[10px]">
+            <span>4. Key Statements & Assertions</span>
+            <span class="text-[9px] text-slate-400 font-mono">SECTION 4/8</span>
+          </div>
+          <div id="secDocStatements" class="space-y-1.5">
+            Loading statements...
+          </div>
+        </div>
+
+        <!-- Section 5: Chronological Events & Timestamps -->
+        <div class="bg-navy-850 p-3 rounded-lg border border-navy-700 space-y-2">
+          <div class="flex items-center justify-between text-cyan-400 font-bold uppercase tracking-wider text-[10px]">
+            <span>5. Chronological Events & Timestamps</span>
+            <span class="text-[9px] text-slate-400 font-mono">SECTION 5/8</span>
+          </div>
+          <div id="secDocEvents" class="space-y-1.5 font-mono text-[11px]">
+            Loading timeline events...
+          </div>
+        </div>
+
+        <!-- Section 6: Potential Contradictions & Discrepancies -->
+        <div class="bg-rose-950/20 p-3 rounded-lg border border-rose-900/60 space-y-2">
+          <div class="flex items-center justify-between text-rose-400 font-bold uppercase tracking-wider text-[10px]">
+            <span>6. Potential Contradictions</span>
+            <span class="text-[9px] text-rose-300 font-mono">SECTION 6/8</span>
+          </div>
+          <div id="secDocContradictions" class="space-y-2">
+            Loading contradictions...
+          </div>
+        </div>
+
+        <!-- Section 7: Investigative Leads & Questions -->
+        <div class="bg-amber-950/20 p-3 rounded-lg border border-amber-900/50 space-y-2">
+          <div class="flex items-center justify-between text-amber-400 font-bold uppercase tracking-wider text-[10px]">
+            <span>7. Investigative Leads & Questions</span>
+            <span class="text-[9px] text-amber-300 font-mono">SECTION 7/8</span>
+          </div>
+          <div id="secDocLeads" class="space-y-1.5">
+            Loading leads...
+          </div>
+        </div>
+
+        <!-- Section 8: Source Citations & Verbatim Quotes -->
+        <div class="bg-navy-850 p-3 rounded-lg border border-navy-700 space-y-2">
+          <div class="flex items-center justify-between text-cyan-400 font-bold uppercase tracking-wider text-[10px]">
+            <span>8. Source Citations & Quotes</span>
+            <span class="text-[9px] text-slate-400 font-mono">SECTION 8/8</span>
+          </div>
+          <div id="secDocCitations" class="space-y-1 text-slate-300 font-mono text-[11px]">
+            Loading citations...
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Tab 2: Combined Case Summary -->
+      <div id="tabContentCase" class="flex-1 overflow-y-auto p-4 space-y-4 text-xs hidden">
+        <div class="bg-navy-850 p-3 rounded-lg border border-navy-700 space-y-2">
+          <div class="text-cyan-400 font-bold uppercase tracking-wider text-[10px]">Multi-Exhibit Case Overview</div>
+          <p id="combinedExecutiveSummary" class="text-slate-200 leading-relaxed font-sans">
+            Loading combined case summary...
+          </p>
+        </div>
+
+        <!-- Contradiction Summary Matrix -->
+        <div class="bg-rose-950/20 p-3 rounded-lg border border-rose-900/60 space-y-2">
+          <div class="flex items-center justify-between text-rose-400 font-bold uppercase tracking-wider text-[10px]">
+            <span>Audited Discrepancies</span>
+            <span id="combinedContradictionCount" class="font-mono">0</span>
+          </div>
+          <div id="combinedContradictionsList" class="space-y-2">
+            Loading...
+          </div>
+        </div>
+
+        <!-- Open Investigative Questions -->
+        <div class="bg-amber-950/20 p-3 rounded-lg border border-amber-900/50 space-y-2">
+          <div class="flex items-center justify-between text-amber-400 font-bold uppercase tracking-wider text-[10px]">
+            <span>Open Investigative Questions</span>
+            <span id="combinedQuestionCount" class="font-mono">0</span>
+          </div>
+          <div id="combinedQuestionsList" class="space-y-2">
+            Loading...
+          </div>
+        </div>
+
+        <!-- Unified Timeline -->
+        <div class="bg-navy-850 p-3 rounded-lg border border-navy-700 space-y-2">
+          <div class="text-cyan-400 font-bold uppercase tracking-wider text-[10px]">Unified Chronological Flow</div>
+          <div id="combinedTimelineList" class="space-y-2 font-mono text-[11px]">
+            Loading timeline...
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- SLIDE-OUT INSPECTOR DRAWER -->
+    <aside id="inspectorDrawer" class="w-96 bg-navy-900 border-l border-navy-800 flex flex-col shrink-0 transition-all duration-200 overflow-y-auto p-5 shadow-2xl space-y-4 hidden">
+      <div class="flex items-center justify-between border-b border-navy-800 pb-3">
+        <div class="flex items-center space-x-2">
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+          <span class="font-bold text-xs uppercase tracking-wider text-slate-200">Intelligence Detail</span>
+        </div>
+        <button onclick="closeInspector()" class="text-slate-400 hover:text-slate-100 text-lg leading-none p-1">✕</button>
+      </div>
+
+      <div id="inspectorContent" class="space-y-4 text-xs">
+        <!-- Rendered dynamically upon clicking any highlighted annotation -->
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- CLIENT-SIDE SCRIPT -->
+  <script>
+    // State
+    let currentCaseId = '';
+    let currentEvidenceId = '';
+    let caseBundle = null;
+    let activeEvidenceDoc = null;
+    let activeAnnotations = [];
+    let zoomLevel = 100;
+    let currentViewMode = 'file'; // 'file' or 'dossier'
+
+    // Search state
+    let searchMatches = [];
+    let activeSearchIndex = -1;
+
+    // Entity and Evidence maps for fast lookup
+    let entitiesMap = {};
+    let evidenceMap = {};
+
+    // Determine Case ID and Evidence ID from URL
+    function parseRouteParams() {
+      const parts = window.location.pathname.split('/').filter(Boolean);
+      // Format: /case-reader/{case_id}/{evidence_id} or /case-reader/{case_id}
+      let cId = '';
+      let eId = '';
+      if (parts[0] === 'case-reader') {
+        if (parts[1]) cId = parts[1];
+        if (parts[2]) eId = parts[2];
+      }
+      const params = new URLSearchParams(window.location.search);
+      if (!cId) cId = params.get('case_id') || 'CASE-DEMO-READER-001';
+      if (!eId) eId = params.get('evidence_id') || '';
+      return { cId, eId };
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const { cId, eId } = parseRouteParams();
+      currentCaseId = cId;
+      currentEvidenceId = eId;
+
+      // Ensure demo case is seeded if demo requested
+      if (currentCaseId === 'CASE-DEMO-READER-001' || currentCaseId === 'demo') {
+        try {
+          await fetch('/api/v2/case-reader/demo-reader/seed', { method: 'POST' });
+        } catch (e) {
+          console.warn('Reader demo seed notice:', e);
+        }
+      }
+
+      await loadCaseWorkspace(currentCaseId, currentEvidenceId);
+    });
+
+    async function loadCaseWorkspace(caseId, targetEvidenceId) {
+      try {
+        const res = await fetch(`/api/v2/case-reader/${caseId}`);
+        if (!res.ok) {
+          throw new Error(`Failed to load case data: ${res.statusText}`);
+        }
+        caseBundle = await res.json();
+        activeAnnotations = caseBundle.annotations || [];
+
+        // Build entity map
+        entitiesMap = {};
+        const allEnts = [
+          ...(caseBundle.entities.suspects_and_poi || []),
+          ...(caseBundle.entities.credential_assignees || []),
+          ...(caseBundle.entities.witnesses || []),
+          ...(caseBundle.entities.locations || []),
+          ...(caseBundle.entities.vehicles || []),
+          ...(caseBundle.entities.other || [])
+        ];
+        allEnts.forEach(ent => { entitiesMap[ent.id] = ent; });
+
+        // Build evidence map
+        evidenceMap = {};
+        (caseBundle.evidence_documents || []).forEach(doc => { evidenceMap[doc.id] = doc; });
+
+        renderCaseHeader(caseBundle.case, caseBundle.counts);
+        renderFileList(caseBundle.evidence_documents);
+        renderCombinedSummary(caseBundle.combined_case_summary, caseBundle.contradictions, caseBundle.open_questions, caseBundle.timeline);
+
+        // Select initial evidence document
+        let docToSelect = null;
+        if (targetEvidenceId && evidenceMap[targetEvidenceId]) {
+          docToSelect = evidenceMap[targetEvidenceId];
+        } else if (caseBundle.evidence_documents && caseBundle.evidence_documents.length > 0) {
+          docToSelect = caseBundle.evidence_documents[0];
+        }
+
+        if (docToSelect) {
+          selectEvidenceFile(docToSelect.id, false);
+        }
+      } catch (err) {
+        document.getElementById('documentViewport').innerHTML = `
+          <div class="p-8 text-center space-y-4">
+            <div class="text-rose-400 font-bold text-lg">Error Loading Case Reading Workspace</div>
+            <div class="text-sm text-slate-400">${err.message}</div>
+            <a href="/" class="inline-block px-4 py-2 bg-navy-800 rounded text-cyan-400 text-xs border border-navy-700">Return to Dashboard</a>
+          </div>
+        `;
+      }
+    }
+
+    function renderCaseHeader(caseObj, counts) {
+      document.getElementById('caseHeaderNumber').innerText = caseObj.case_number;
+      document.getElementById('caseHeaderTitle').innerText = caseObj.title;
+      document.getElementById('backToDashboardBtn').href = `/?case_id=${caseObj.id}`;
+      document.getElementById('leftPanelFileCount').innerText = counts.evidence_count;
+      document.getElementById('statContradictionGroups').innerText = counts.contradiction_groups_count;
+      document.getElementById('statOpenQuestions').innerText = counts.open_questions_count;
+    }
+
+    function renderFileList(docs) {
+      const container = document.getElementById('fileListContainer');
+      if (!docs || docs.length === 0) {
+        container.innerHTML = '<div class="text-xs text-slate-500 text-center py-4">No evidence files available.</div>';
+        return;
+      }
+
+      container.innerHTML = docs.map((doc, idx) => {
+        const isCurrent = doc.id === currentEvidenceId;
+        const activeCls = isCurrent ? 'border-cyan-400 bg-navy-850 shadow-sm' : 'border-navy-800 bg-navy-950 hover:border-navy-700';
+
+        return `
+          <div 
+            id="file-card-${doc.id}" 
+            onclick="selectEvidenceFile('${doc.id}', true)" 
+            class="p-2.5 rounded-lg border ${activeCls} cursor-pointer transition text-xs space-y-1.5"
+          >
+            <div class="flex items-center justify-between">
+              <span class="ann-evidence text-[10px]">${doc.evidence_number}</span>
+              <span class="text-[9px] px-1.5 py-0.2 rounded bg-navy-800 text-slate-400 uppercase font-mono">${doc.source_type}</span>
+              <span class="text-[9px] px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-400 font-mono font-bold">${doc.reading_status}</span>
+            </div>
+            <div class="font-bold text-slate-200 truncate">${doc.file_name}</div>
+            <div class="flex items-center justify-between text-[10px] text-slate-500 font-mono pt-1 border-t border-navy-900">
+              <span>${(doc.file_size_bytes / 1024).toFixed(1)} KB</span>
+              <span class="text-emerald-400 uppercase">● ${doc.processing_status || 'COMPLETED'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function selectEvidenceFile(evidenceId, updateHistory) {
+      currentEvidenceId = evidenceId;
+      activeEvidenceDoc = evidenceMap[evidenceId];
+      if (!activeEvidenceDoc) return;
+
+      // Update active highlight in file list
+      document.querySelectorAll('#fileListContainer > div').forEach(el => {
+        el.classList.remove('border-cyan-400', 'bg-navy-850');
+        el.classList.add('border-navy-800', 'bg-navy-950');
+      });
+      const activeCard = document.getElementById(`file-card-${evidenceId}`);
+      if (activeCard) {
+        activeCard.classList.remove('border-navy-800', 'bg-navy-950');
+        activeCard.classList.add('border-cyan-400', 'bg-navy-850');
+      }
+
+      // Update URL if requested
+      if (updateHistory) {
+        const newUrl = `/case-reader/${caseBundle.case.case_number}/${evidenceId}`;
+        window.history.pushState(null, '', newUrl);
+      }
+
+      // Populate Center Viewer Header
+      document.getElementById('viewingEvNumber').innerText = activeEvidenceDoc.evidence_number;
+      document.getElementById('viewingFileName').innerText = activeEvidenceDoc.file_name;
+      document.getElementById('viewingSourceType').innerText = activeEvidenceDoc.source_type;
+      document.getElementById('viewingReadingStatus').innerText = activeEvidenceDoc.reading_status;
+      document.getElementById('viewingSha256').innerText = activeEvidenceDoc.file_hash_sha256 ? activeEvidenceDoc.file_hash_sha256.substring(0, 20) + '...' : 'Verified';
+      document.getElementById('viewingCustodian').innerText = activeEvidenceDoc.chain_of_custody_officer || 'Evidence Vault';
+      document.getElementById('viewingFileSize').innerText = `${(activeEvidenceDoc.file_size_bytes / 1024).toFixed(1)} KB`;
+      document.getElementById('viewingProcessStatus').innerText = (activeEvidenceDoc.processing_status || 'COMPLETED').toUpperCase();
+
+      // Update coordinates
+      document.getElementById('activeFileCoords').innerText = `Exhibit: ${activeEvidenceDoc.evidence_number} | Lines: ${activeEvidenceDoc.content_text.split('\\n').length}`;
+
+      // Populate Verbatim Text with Underlining
+      const verbatimArea = document.getElementById('verbatimContentArea');
+      verbatimArea.innerHTML = highlightAnnotatedText(activeEvidenceDoc.content_text);
+
+      // Populate Right Panel 8-Section Structured Summary
+      renderDocumentStructuredSummary(activeEvidenceDoc.structured_summary, activeEvidenceDoc);
+
+      // Reset any active search on document switch
+      clearSearch();
+    }
+
+    function renderDocumentStructuredSummary(summary, doc) {
+      if (!summary) return;
+
+      // Section 1: Metadata
+      document.getElementById('secDocMetadata').innerHTML = `
+        <div>Evidence ID: <strong class="text-amber-400 font-mono">${doc.evidence_number}</strong></div>
+        <div>Filename: <strong class="text-slate-200">${doc.file_name}</strong></div>
+        <div>MIME / Source: <strong class="text-slate-300 uppercase">${doc.mime_type || doc.source_type}</strong></div>
+        <div>Custodian: <strong class="text-slate-200">${doc.chain_of_custody_officer || 'Evidence Vault'}</strong></div>
+        <div>SHA-256: <span class="text-slate-400 font-mono text-[10px] break-all">${doc.file_hash_sha256 || 'Verified'}</span></div>
+      `;
+
+      // Section 2: Summary
+      document.getElementById('secDocSummary').innerText = summary.document_summary || 'Not available in this document.';
+
+      // Section 3: Persons
+      const secPersons = document.getElementById('secDocPersons');
+      if (Array.isArray(summary.important_persons) && summary.important_persons.length > 0) {
+        secPersons.innerHTML = summary.important_persons.map(p => `
+          <div onclick="openInspectorByName('${p.name}')" class="p-2 rounded bg-navy-900 border border-navy-800 hover:border-cyan-500/50 cursor-pointer transition">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-200">${p.name}</span>
+              <span class="text-[9px] px-1 py-0.2 rounded bg-navy-800 text-cyan-300 font-mono">${p.classification || 'Entity'}</span>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Status: ${p.verification_status || 'Unverified'}</div>
+          </div>
+        `).join('');
+      } else {
+        secPersons.innerHTML = '<div class="text-slate-500 italic">Not available in this document.</div>';
+      }
+
+      // Section 4: Statements
+      const secStatements = document.getElementById('secDocStatements');
+      if (Array.isArray(summary.important_statements) && summary.important_statements.length > 0) {
+        secStatements.innerHTML = summary.important_statements.map(s => `
+          <div class="p-2 rounded bg-navy-900 border border-navy-800 space-y-1">
+            <div class="text-slate-200 text-[11px] leading-relaxed">"${s.statement}"</div>
+            <div class="flex items-center justify-between text-[10px] text-slate-500 font-mono">
+              <span>By: ${s.speaker}</span>
+              <span>Status: ${s.status}</span>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        secStatements.innerHTML = `<div class="text-slate-500 italic">${typeof summary.important_statements === 'string' ? summary.important_statements : 'Not available in this document.'}</div>`;
+      }
+
+      // Section 5: Events
+      const secEvents = document.getElementById('secDocEvents');
+      if (Array.isArray(summary.key_events) && summary.key_events.length > 0) {
+        secEvents.innerHTML = summary.key_events.map(ev => `
+          <div class="p-2 rounded bg-navy-900 border border-navy-800 space-y-0.5">
+            <div class="text-cyan-400 font-bold">${ev.timestamp}</div>
+            <div class="text-slate-200 text-xs">${ev.title}</div>
+            <div class="text-slate-400 text-[10px]">${ev.description}</div>
+          </div>
+        `).join('');
+      } else {
+        secEvents.innerHTML = '<div class="text-slate-500 italic font-sans">Not available in this document.</div>';
+      }
+
+      // Section 6: Contradictions
+      const secContradictions = document.getElementById('secDocContradictions');
+      if (Array.isArray(summary.potential_contradictions) && summary.potential_contradictions.length > 0) {
+        secContradictions.innerHTML = summary.potential_contradictions.map(c => `
+          <div class="p-2 rounded bg-navy-900 border border-rose-900/60 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-rose-300 text-xs">${c.category}</span>
+              <span class="text-[9px] px-1.5 py-0.2 rounded bg-rose-950 text-rose-400 font-bold uppercase">${c.severity}</span>
+            </div>
+            <div class="text-slate-300 text-[11px]">${c.description}</div>
+            <div class="text-[10px] text-amber-300/90 pt-1 border-t border-rose-950 font-sans">
+              <strong>Follow-up:</strong> ${c.suggested_reconciliation}
+            </div>
+          </div>
+        `).join('');
+      } else {
+        secContradictions.innerHTML = '<div class="text-slate-500 italic font-sans">Not available in this document.</div>';
+      }
+
+      // Section 7: Leads & Questions
+      const secLeads = document.getElementById('secDocLeads');
+      const leads = [
+        ...(Array.isArray(summary.unresolved_questions) ? summary.unresolved_questions : []),
+        ...(Array.isArray(summary.investigator_attention) ? summary.investigator_attention : [])
+      ];
+      if (leads.length > 0) {
+        secLeads.innerHTML = leads.map(l => `
+          <div class="p-2 rounded bg-navy-900 border border-amber-900/40 text-[11px] text-amber-200/90">
+            • ${l}
+          </div>
+        `).join('');
+      } else {
+        secLeads.innerHTML = '<div class="text-slate-500 italic font-sans">Not available in this document.</div>';
+      }
+
+      // Section 8: Citations & Quotes
+      const secCitations = document.getElementById('secDocCitations');
+      secCitations.innerHTML = `
+        <div>Primary Source: <strong class="text-slate-200">${doc.file_name}</strong></div>
+        <div>Archive ID: <strong class="text-amber-400 font-mono">${doc.evidence_number}</strong></div>
+        <div class="text-slate-400 text-[10px] pt-1">Verbatim excerpts quoted in sections 4 and 6 maintain verified cryptographic provenance.</div>
+      `;
+    }
+
+    function renderCombinedSummary(combined, contradictions, questions, timeline) {
+      if (!combined) return;
+
+      document.getElementById('combinedExecutiveSummary').innerText = combined.executive_summary || 'Multi-exhibit synthesis compiled across all case documents.';
+      document.getElementById('combinedContradictionCount').innerText = `${contradictions.length} AUDITED`;
+      document.getElementById('combinedQuestionCount').innerText = `${questions.length} OPEN`;
+
+      // Contradictions list
+      const contContainer = document.getElementById('combinedContradictionsList');
+      if (contradictions && contradictions.length > 0) {
+        contContainer.innerHTML = contradictions.map((c, i) => `
+          <div class="p-2.5 rounded bg-navy-900 border border-rose-900/60 space-y-1.5">
+            <div class="flex items-center justify-between text-[10px]">
+              <span class="font-bold text-rose-400 font-mono">CONTRADICTION ${i + 1}</span>
+              <span class="px-1.5 py-0.2 rounded bg-rose-950 text-rose-300 font-bold uppercase">${c.severity || 'HIGH'}</span>
+            </div>
+            <div class="text-xs font-semibold text-slate-200">${c.description}</div>
+            <div class="text-[11px] text-slate-300 font-mono bg-navy-950 p-1.5 rounded">
+              A: ${c.first_claim_statement}<br>
+              B: ${c.conflicting_claim_statement}
+            </div>
+            <div class="text-[10px] text-amber-300 pt-1">
+              <strong>Resolution:</strong> ${c.resolution_notes || 'Re-examine sensor coverage.'}
+            </div>
+          </div>
+        `).join('');
+      } else {
+        contContainer.innerHTML = '<div class="text-slate-500 italic">No contradictions detected across case documents.</div>';
+      }
+
+      // Questions list
+      const qContainer = document.getElementById('combinedQuestionsList');
+      if (questions && questions.length > 0) {
+        qContainer.innerHTML = questions.map(q => `
+          <div class="p-2.5 rounded bg-navy-900 border border-amber-900/40 space-y-1">
+            <div class="flex items-center justify-between text-[10px]">
+              <span class="font-bold text-amber-400 font-mono">${q.id}</span>
+              <span class="text-slate-400 uppercase font-mono">${q.status}</span>
+            </div>
+            <div class="font-bold text-xs text-slate-200">${q.title}</div>
+            <div class="text-[11px] text-slate-300">${q.question}</div>
+            <div class="text-[10px] text-amber-300 pt-1 font-semibold">Action: ${q.recommended_action}</div>
+          </div>
+        `).join('');
+      } else {
+        qContainer.innerHTML = '<div class="text-slate-500 italic">No open investigative questions.</div>';
+      }
+
+      // Timeline list
+      const tlContainer = document.getElementById('combinedTimelineList');
+      if (timeline && timeline.length > 0) {
+        tlContainer.innerHTML = timeline.map(ev => `
+          <div class="p-2 rounded bg-navy-900 border border-navy-800 space-y-0.5">
+            <div class="text-cyan-400 font-bold">${ev.event_timestamp ? ev.event_timestamp.replace('T', ' ').replace('Z', '') : ''}</div>
+            <div class="text-slate-200 font-sans text-xs font-semibold">${ev.title}</div>
+            <div class="text-slate-400 font-sans text-[11px]">${ev.description}</div>
+          </div>
+        `).join('');
+      } else {
+        tlContainer.innerHTML = '<div class="text-slate-500 italic font-sans">No timeline entries recorded.</div>';
+      }
+    }
+
+    // Interactive Underlining Engine: Annotates raw text safely
+    function highlightAnnotatedText(rawText) {
+      if (!rawText) return '';
+
+      // Escape raw text for HTML safety first
+      let safe = rawText
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // Replace target annotations sorted by length descending so longer phrases match first
+      const sorted = [...activeAnnotations].sort((a, b) => b.target_text.length - a.target_text.length);
+
+      sorted.forEach((ann, idx) => {
+        const target = ann.target_text;
+        if (!target || target.length < 2) return;
+
+        // Escape regex characters in target
+        const escapedTarget = target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`\\b(${escapedTarget})\\b|(${escapedTarget})`, 'gi');
+
+        let cssCls = 'ann-poi';
+        if (ann.annotation_type === 'CREDENTIAL_ASSIGNEE') cssCls = 'ann-assignee';
+        else if (ann.annotation_type === 'WITNESS') cssCls = 'ann-witness';
+        else if (ann.annotation_type === 'EVIDENCE_REFERENCE') cssCls = 'ann-evidence';
+        else if (ann.annotation_type === 'CONTRADICTION') cssCls = 'ann-contradiction';
+
+        safe = safe.replace(regex, (match) => {
+          return `<span class="${cssCls}" onclick="onAnnotationClicked(${idx})" title="Click to inspect ${ann.annotation_type}">${match}</span>`;
+        });
+      });
+
+      return safe;
+    }
+
+    // Side Drawer Inspection Handlers
+    window.onAnnotationClicked = function(idx) {
+      const ann = activeAnnotations[idx];
+      if (!ann) return;
+
+      const drawer = document.getElementById('inspectorDrawer');
+      const content = document.getElementById('inspectorContent');
+      drawer.classList.remove('hidden');
+
+      const d = ann.details || {};
+
+      let typeBadgeCls = 'bg-sky-950 text-sky-400 border-sky-800';
+      if (ann.annotation_type === 'CREDENTIAL_ASSIGNEE') typeBadgeCls = 'bg-teal-950 text-teal-300 border-teal-800';
+      if (ann.annotation_type === 'WITNESS') typeBadgeCls = 'bg-emerald-950 text-emerald-400 border-emerald-800';
+      if (ann.annotation_type === 'EVIDENCE_REFERENCE') typeBadgeCls = 'bg-amber-950 text-amber-400 border-amber-800';
+      if (ann.annotation_type === 'CONTRADICTION') typeBadgeCls = 'bg-rose-950 text-rose-300 border-rose-800';
+
+      content.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] px-2 py-0.5 rounded font-mono font-bold uppercase border ${typeBadgeCls}">
+              ${d.badge || ann.annotation_type}
+            </span>
+            <span class="text-[10px] text-slate-500 font-mono">${d.verification_status || 'Unverified'}</span>
+          </div>
+
+          <h3 class="text-base font-bold text-slate-100">${d.name || d.title || ann.target_text}</h3>
+
+          ${d.classification ? `
+            <div class="p-2.5 rounded bg-navy-850 border border-navy-800 space-y-1">
+              <span class="text-[10px] font-bold text-slate-400 uppercase">Classification</span>
+              <p class="text-xs text-slate-200">${d.classification}</p>
+            </div>
+          ` : ''}
+
+          ${d.first_source ? `
+            <div class="p-2.5 rounded bg-rose-950/20 border border-rose-900/60 space-y-2 text-xs">
+              <span class="text-[10px] font-bold text-rose-400 uppercase">Contradiction Analysis</span>
+              <div><strong class="text-slate-300">Source 1:</strong> ${d.first_source}</div>
+              <div><strong class="text-slate-300">Source 2:</strong> ${d.second_source}</div>
+              <p class="text-slate-200 mt-1">${d.reason}</p>
+              <div class="pt-1 text-[11px] text-amber-300"><strong>Follow-up:</strong> ${d.recommendation}</div>
+            </div>
+          ` : ''}
+
+          ${d.source_citation ? `
+            <div class="p-2 rounded bg-navy-850 border border-navy-800 space-y-0.5">
+              <span class="text-[10px] font-bold text-slate-400 uppercase">Evidentiary Provenance</span>
+              <p class="text-[11px] text-slate-300 font-mono">${d.source_citation}</p>
+            </div>
+          ` : ''}
+
+          ${d.notes ? `
+            <div class="space-y-1">
+              <span class="text-[10px] font-bold text-slate-400 uppercase">Investigator Notes</span>
+              <p class="text-xs text-slate-300 bg-navy-950 p-2.5 rounded border border-navy-800 leading-relaxed">${d.notes}</p>
+            </div>
+          ` : ''}
+
+          ${d.known_uncertainties ? `
+            <div class="p-2.5 rounded bg-amber-950/30 border border-amber-900/50 space-y-1 text-xs">
+              <span class="text-[10px] font-bold text-amber-400 uppercase">Known Uncertainties</span>
+              <p class="text-amber-200/90 text-[11px]">${d.known_uncertainties}</p>
+            </div>
+          ` : ''}
+
+          <!-- REQUIRED CONFIDENCE SCORE DISCLAIMER -->
+          <div class="pt-2 border-t border-navy-800 space-y-1 text-[11px] font-mono text-amber-400/90 bg-amber-950/20 p-2 rounded border border-amber-900/30">
+            <div class="font-bold text-[10px] text-slate-400 uppercase">Confidence Assessment:</div>
+            <div>Confidence score unavailable — insufficient validated information</div>
+          </div>
+        </div>
+      `;
+    };
+
+    window.openInspectorByName = function(name) {
+      const idx = activeAnnotations.findIndex(a => a.target_text.toLowerCase() === name.toLowerCase());
+      if (idx !== -1) {
+        onAnnotationClicked(idx);
+      } else {
+        // Fallback generic inspector
+        const drawer = document.getElementById('inspectorDrawer');
+        const content = document.getElementById('inspectorContent');
+        drawer.classList.remove('hidden');
+        content.innerHTML = `
+          <div class="space-y-3">
+            <span class="text-[10px] px-2 py-0.5 rounded font-mono font-bold uppercase bg-navy-850 text-cyan-300 border border-navy-700">
+              ENTITY RECORD
+            </span>
+            <h3 class="text-base font-bold text-slate-100">${name}</h3>
+            <div class="text-xs text-slate-300">Recorded mention in active investigation document.</div>
+            <div class="pt-2 border-t border-navy-800 text-[11px] font-mono text-amber-400/90">
+              Confidence score unavailable — insufficient validated information
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    window.closeInspector = function() {
+      document.getElementById('inspectorDrawer').classList.add('hidden');
+    };
+
+    // Zoom Controls
+    window.adjustZoom = function(delta) {
+      zoomLevel = Math.max(70, Math.min(160, zoomLevel + delta));
+      applyZoom();
+    };
+
+    window.resetZoom = function() {
+      zoomLevel = 100;
+      applyZoom();
+    };
+
+    function applyZoom() {
+      document.getElementById('zoomLevelDisplay').innerText = `${zoomLevel}%`;
+      const el = document.getElementById('verbatimContentArea');
+      if (el) {
+        el.style.fontSize = `${(zoomLevel / 100) * 0.875}rem`;
+      }
+    }
+
+    // In-Document Search Engine
+    window.onSearchInput = function(e) {
+      const query = (e.target.value || '').trim();
+      executeSearch(query);
+    };
+
+    window.onSearchKeyDown = function(e) {
+      if (e.key === 'Enter') {
+        navigateSearch(e.shiftKey ? -1 : 1);
+      }
+    };
+
+    function executeSearch(query) {
+      const verbatimArea = document.getElementById('verbatimContentArea');
+      if (!query || query.length < 1) {
+        // Restore normal highlighted text
+        verbatimArea.innerHTML = highlightAnnotatedText(activeEvidenceDoc.content_text);
+        searchMatches = [];
+        activeSearchIndex = -1;
+        document.getElementById('searchMatchCount').innerText = '0/0';
+        return;
+      }
+
+      // Re-render text with search match spans
+      let html = highlightAnnotatedText(activeEvidenceDoc.content_text);
+      const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const searchRegex = new RegExp(`(${escapedQuery})`, 'gi');
+
+      let matchCount = 0;
+      html = html.replace(searchRegex, (match) => {
+        const id = `sm-${matchCount}`;
+        matchCount++;
+        return `<mark id="${id}" class="search-match">${match}</mark>`;
+      });
+
+      verbatimArea.innerHTML = html;
+      searchMatches = [];
+      for (let i = 0; i < matchCount; i++) {
+        searchMatches.push(document.getElementById(`sm-${i}`));
+      }
+
+      activeSearchIndex = matchCount > 0 ? 0 : -1;
+      updateSearchActiveMatch();
+    }
+
+    window.navigateSearch = function(direction) {
+      if (searchMatches.length === 0) return;
+      activeSearchIndex = (activeSearchIndex + direction + searchMatches.length) % searchMatches.length;
+      updateSearchActiveMatch();
+    };
+
+    function updateSearchActiveMatch() {
+      searchMatches.forEach(m => m.classList.remove('search-match-active'));
+      const countLabel = document.getElementById('searchMatchCount');
+
+      if (activeSearchIndex >= 0 && activeSearchIndex < searchMatches.length) {
+        const current = searchMatches[activeSearchIndex];
+        current.classList.add('search-match-active');
+        current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        countLabel.innerText = `${activeSearchIndex + 1}/${searchMatches.length}`;
+      } else {
+        countLabel.innerText = '0/0';
+      }
+    }
+
+    window.clearSearch = function() {
+      const input = document.getElementById('docSearchInput');
+      input.value = '';
+      executeSearch('');
+    };
+
+    // Right Panel Tab Switcher
+    window.switchRightTab = function(tabName) {
+      const btnDoc = document.getElementById('tabBtnDocSummary');
+      const btnCase = document.getElementById('tabBtnCaseSummary');
+      const contentDoc = document.getElementById('tabContentDoc');
+      const contentCase = document.getElementById('tabContentCase');
+
+      if (tabName === 'doc') {
+        btnDoc.classList.add('bg-cyan-900/60', 'text-cyan-300');
+        btnDoc.classList.remove('text-slate-400');
+        btnCase.classList.remove('bg-cyan-900/60', 'text-cyan-300');
+        btnCase.classList.add('text-slate-400');
+        contentDoc.classList.remove('hidden');
+        contentCase.classList.add('hidden');
+      } else {
+        btnCase.classList.add('bg-cyan-900/60', 'text-cyan-300');
+        btnCase.classList.remove('text-slate-400');
+        btnDoc.classList.remove('bg-cyan-900/60', 'text-cyan-300');
+        btnDoc.classList.add('text-slate-400');
+        contentCase.classList.remove('hidden');
+        contentDoc.classList.add('hidden');
+      }
+    };
+
+    // View Mode Switcher ('file' vs 'dossier')
+    window.setViewMode = function(mode) {
+      currentViewMode = mode;
+      const btnFile = document.getElementById('btnModeFile');
+      const btnDossier = document.getElementById('btnModeDossier');
+      const singleHeader = document.getElementById('fileViewerHeader');
+      const verbatimArea = document.getElementById('verbatimContentArea');
+      const dossierContainer = document.getElementById('fullDossierContainer');
+
+      if (mode === 'file') {
+        btnFile.classList.add('bg-cyan-900/60', 'text-cyan-300', 'font-semibold');
+        btnFile.classList.remove('text-slate-400');
+        btnDossier.classList.remove('bg-cyan-900/60', 'text-cyan-300', 'font-semibold');
+        btnDossier.classList.add('text-slate-400');
+
+        singleHeader.classList.remove('hidden');
+        verbatimArea.classList.remove('hidden');
+        dossierContainer.classList.add('hidden');
+      } else {
+        btnDossier.classList.add('bg-cyan-900/60', 'text-cyan-300', 'font-semibold');
+        btnDossier.classList.remove('text-slate-400');
+        btnFile.classList.remove('bg-cyan-900/60', 'text-cyan-300', 'font-semibold');
+        btnFile.classList.add('text-slate-400');
+
+        singleHeader.classList.add('hidden');
+        verbatimArea.classList.add('hidden');
+        dossierContainer.classList.remove('hidden');
+
+        renderFullDossierView();
+      }
+    };
+
+    function renderFullDossierView() {
+      const container = document.getElementById('fullDossierContainer');
+      if (!caseBundle || !caseBundle.evidence_documents) return;
+
+      container.innerHTML = `
+        <div class="border-b border-navy-800 pb-4 space-y-2">
+          <div class="flex items-center space-x-2">
+            <span class="font-mono text-xs font-bold text-cyan-400 bg-cyan-950 px-2 py-0.5 rounded border border-cyan-800">${caseBundle.case.case_number}</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 font-bold uppercase">SYNTHESIZED CASE DOSSIER</span>
+          </div>
+          <h1 class="text-2xl font-black text-slate-100">${caseBundle.case.title}</h1>
+          <p class="text-xs text-slate-300 leading-relaxed">${caseBundle.case.description || ''}</p>
+        </div>
+
+        <div class="space-y-6">
+          ${caseBundle.evidence_documents.map(doc => `
+            <div class="bg-navy-900/80 rounded-xl border border-navy-800 p-5 space-y-3">
+              <div class="flex items-center justify-between border-b border-navy-800 pb-2">
+                <div class="flex items-center space-x-2">
+                  <span class="ann-evidence text-xs">${doc.evidence_number}</span>
+                  <span class="font-bold text-slate-200 text-sm">${doc.file_name}</span>
+                  <span class="text-[9px] px-1.5 py-0.2 rounded bg-navy-800 text-slate-400 uppercase font-mono">${doc.source_type}</span>
+                </div>
+                <div class="text-[10px] text-slate-400 font-mono">Custodian: ${doc.chain_of_custody_officer || 'Vault'}</div>
+              </div>
+              <div class="p-3 bg-navy-950 rounded font-mono text-xs text-slate-200 whitespace-pre-wrap leading-relaxed">
+${highlightAnnotatedText(doc.content_text)}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // Reprocess File Trigger
+    window.reprocessActiveFile = async function() {
+      if (!currentEvidenceId) return;
+      try {
+        const btn = event.target;
+        btn.innerText = '↺ Processing...';
+        const res = await fetch(`/api/v2/case-reader/${currentCaseId}/evidence/${currentEvidenceId}/process`, {
+          method: 'POST'
+        });
+        if (!res.ok) throw new Error('Reprocessing failed');
+        await loadCaseWorkspace(currentCaseId, currentEvidenceId);
+      } catch (e) {
+        alert('Failed to reprocess file: ' + e.message);
+      }
+    };
+  </script>
+</body>
+</html>

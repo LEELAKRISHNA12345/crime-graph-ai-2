@@ -1,0 +1,648 @@
+<USER_REQUEST>
+# PROJECT: CRIMEGRAPH AI
+# TASK: INTEGRATE ALL 11 CORE INTELLIGENCE FEATURES INTO MY EXISTING APPLICATION
+
+Act as a senior AI software architect, Python engineer, RAG specialist, database engineer and frontend developer.
+
+I already have an existing CrimeGraph AI project.
+
+Your responsibility is to upgrade my existing application by integrating the following 11 intelligence features into one unified, production-quality system.
+
+IMPORTANT: Do not create a separate demo application. Do not replace my existing application. Work inside my existing project.
+
+==================================================
+1. FIRST: INSPECT MY EXISTING PROJECT
+==================================================
+
+Before modifying anything:
+
+1. Inspect the complete project directory.
+2. Identify the existing frontend and backend architecture.
+3. Inspect all Python modules and classes.
+4. Inspect the existing HistoricalCaseLibraryEngine.
+5. Inspect Gemini integration.
+6. Inspect Supabase integration.
+7. Inspect database tables and schemas.
+8. Inspect existing RAG implementation.
+9. Inspect existing document extraction and embedding methods.
+10. Identify existing working features and broken functionality.
+
+Prepare an architecture report.
+
+Reuse existing functions and classes wherever possible.
+
+Do not create duplicate methods, duplicate database tables, duplicate services or competing ingestion pipelines.
+
+Preserve all existing working functionality.
+
+==================================================
+2. FEATURE 1: CRIMEGRAPH AI SUPER BRAIN
+==================================================
+
+Implement a central AI orchestration engine called:
+
+CrimeGraphSuperBrain
+
+Responsibilities:
+
+- Understand investigator questions.
+- Identify the type of investigation request.
+- Determine which intelligence modules are required.
+- Retrieve information from Supabase.
+- Invoke historical Hybrid RAG when needed.
+- Coordinate evidence analysis.
+- Coordinate knowledge graph queries.
+- Coordinate timeline and contradiction analysis.
+- Compare outputs from different modules.
+- Identify conflicting findings.
+- Generate a unified response.
+
+Use Gemini through the existing integration.
+
+Do not create 11 independent chatbots.
+
+Create modular intelligence services coordinated by the Super Brain.
+
+All outputs must be structured and source-traceable.
+
+==================================================
+3. FEATURE 2: HISTORICAL HYBRID RAG INTELLIGENCE
+==================================================
+
+Build a historical case research engine.
+
+Requirements:
+
+- Upload historical criminal cases.
+- Support PDF, DOCX and TXT.
+- Support scanned PDF through OCR.
+- Extract case metadata.
+- Extract document text.
+- Preserve page numbers.
+- Create meaningful text chunks.
+- Generate embeddings.
+- Store embeddings in Supabase pgvector.
+- Implement PostgreSQL full-text search.
+- Implement semantic vector search.
+- Implement metadata filtering.
+- Implement Reciprocal Rank Fusion.
+- Implement relevance reranking where appropriate.
+
+The RAG engine must retrieve actual passages before Gemini generates answers.
+
+Support:
+
+- Historical case research.
+- Similar case discovery.
+- Multiple-case comparison.
+- Evidence comparison.
+- Historical judgment research.
+- Legal reasoning research with verified legal sources.
+
+Every factual answer must include original document references and page numbers wherever available.
+
+Never invent citations.
+
+==================================================
+4. FEATURE 3: EVIDENCE INTELLIGENCE
+==================================================
+
+Build a structured evidence analysis module.
+
+Support:
+
+- DNA reports.
+- Fingerprint reports.
+- Physical evidence.
+- Biological evidence.
+- Digital records.
+- CCTV observations.
+- Financial records.
+- Witness statements.
+- Documentary evidence.
+- Expert reports.
+
+For every evidence item maintain:
+
+- Evidence ID.
+- Case ID.
+- Evidence type.
+- Original source.
+- Collection details.
+- SHA-256 integrity reference.
+- Chain of custody.
+- Examination method.
+- Expert interpretation.
+- Limitations.
+- Verification status.
+- Original document reference.
+
+Distinguish:
+
+REPORTED
+OBSERVED
+DOCUMENTED
+EXPERT_REPORTED
+CORROBORATED
+DISPUTED
+UNVERIFIED
+AI_HYPOTHESIS
+
+Never treat an AI hypothesis as established evidence.
+
+==================================================
+5. FEATURE 4: KNOWLEDGE GRAPH INTELLIGENCE
+==================================================
+
+Create an interactive knowledge graph.
+
+Connect:
+
+- Cases.
+- Persons.
+- Suspects.
+- Victims.
+- Witnesses.
+- Events.
+- Evidence.
+- Locations.
+- Documents.
+- Statements.
+- Hypotheses.
+
+Implement relationships such as:
+
+PERSON_INVOLVED_IN_CASE
+PERSON_CONNECTED_TO_EVIDENCE
+PERSON_PRESENT_AT_LOCATION
+WITNESS_REPORTED_EVENT
+EVIDENCE_SUPPORTS_HYPOTHESIS
+EVIDENCE_CONTRADICTS_HYPOTHESIS
+EVENT_OCCURRED_AT_LOCATION
+CASE_SIMILAR_TO_CASE
+
+Every graph relationship must include:
+
+- Source document.
+- Source location.
+- Verification status.
+- Alternative explanation where relevant.
+
+Create an interactive graph with zoom, pan, search, filtering and entity selection.
+
+Clicking an entity should display its source-supported connections.
+
+A graph relationship must never automatically imply guilt.
+
+==================================================
+6. FEATURE 5: TIMELINE RECONSTRUCTION
+==================================================
+
+Implement automatic chronological event reconstruction.
+
+Extract events from:
+
+- Witness statements.
+- CCTV observations.
+- Digital records.
+- Access logs.
+- Financial records.
+- Physical observations.
+- Historical documents.
+
+For each event store:
+
+- Event ID.
+- Description.
+- Date.
+- Time or estimated interval.
+- Time zone where known.
+- Source.
+- Page or timestamp.
+- Time precision.
+- Event time versus record creation time.
+- Verification status.
+
+Identify:
+
+- Confirmed time points.
+- Estimated time points.
+- Conflicting timestamps.
+- Missing intervals.
+- Unreliable clock information.
+
+Display events on an interactive timeline.
+
+Never convert an uncertain time into an exact time.
+
+==================================================
+7. FEATURE 6: CONTRADICTION DETECTION
+==================================================
+
+Build a contradiction analysis engine.
+
+Compare:
+
+- Witness statements.
+- Suspect statements.
+- CCTV observations.
+- Digital records.
+- Historical documents.
+- Forensic reports.
+- Timeline entries.
+
+Identify:
+
+- Direct conflicts.
+- Missing information.
+- Inconsistent timestamps.
+- Conflicting descriptions.
+- Source reliability concerns.
+- Dependent versus independent evidence.
+
+For each contradiction show:
+
+1. First statement or record.
+2. Second statement or record.
+3. Original source references.
+4. Why the information conflicts.
+5. Whether the conflict is material.
+6. Possible innocent explanations.
+7. Additional information needed.
+
+A contradiction is an investigative question, not automatic proof that someone lied.
+
+==================================================
+8. FEATURE 7: MULTIPLE HYPOTHESIS INTELLIGENCE
+==================================================
+
+Create an alternative hypothesis analysis engine.
+
+For every investigation:
+
+- Develop a primary working hypothesis.
+- Generate reasonable alternative hypotheses.
+- Identify supporting evidence.
+- Identify contradictory evidence.
+- Identify unexplained observations.
+- Identify evidence expected under each hypothesis.
+- Identify tests that could distinguish alternatives.
+
+Challenge the primary theory.
+
+Do not simply search for evidence supporting the initial theory.
+
+Do not produce arbitrary guilt scores.
+
+Do not automatically identify a person as guilty.
+
+The purpose is to assess competing explanations objectively.
+
+==================================================
+9. FEATURE 8: SUSPECT AND WITNESS INTELLIGENCE
+==================================================
+
+Create structured profiles for relevant persons.
+
+Maintain:
+
+- Person ID.
+- Case ID.
+- Documented role.
+- Source references.
+- Associated statements.
+- Associated evidence.
+- Recorded events.
+- Relevant relationships.
+- Disputed information.
+- Verification status.
+
+For witnesses:
+
+- Compare statement versions.
+- Distinguish firsthand knowledge from hearsay.
+- Identify inconsistencies.
+- Identify independent corroboration.
+- Preserve original statement references.
+
+For suspects:
+
+- Examine evidence associated with them.
+- Separate presence, opportunity, association and participation.
+- Identify supporting and contradicting evidence.
+- Consider innocent explanations.
+
+Do not use psychological profiling or unsupported personality judgments to determine guilt.
+
+==================================================
+10. FEATURE 9: DIGITAL AND CCTV INTELLIGENCE
+==================================================
+
+Create a digital investigation analysis module.
+
+Support:
+
+- CCTV footage and metadata.
+- Video observations.
+- Call-detail records.
+- Digital communications.
+- Device records.
+- Access logs.
+- Application logs.
+- Location records.
+- Financial transaction records.
+
+For CCTV:
+
+- Preserve original files.
+- Extract metadata.
+- Record camera details.
+- Record timestamps.
+- Identify field-of-view limitations.
+- Preserve frame references for observations.
+
+For digital records:
+
+- Identify the generating system.
+- Distinguish account, device, credential and actual human user.
+- Examine timestamp reliability.
+- Preserve provenance and integrity references.
+
+Never identify a person solely from a low-quality image or unsupported facial comparison.
+
+Never assume a digital record is legally admissible merely because it has been uploaded.
+
+==================================================
+11. FEATURE 10: AUTOMATIC DOCUMENT INGESTION
+==================================================
+
+Upgrade the existing HistoricalCaseLibraryEngine.
+
+Fix the existing missing-method problem:
+
+AttributeError:
+'HistoricalCaseLibraryEngine' object has no attribute 'start_background_batch_job'
+
+Implement or reuse equivalent existing methods:
+
+start_background_batch_job(uploaded_files, force_reprocess=False)
+
+get_batch_job_status(job_id)
+
+get_batch_job_results(job_id)
+
+process_case_file(file_data)
+
+retry_failed_cases(job_id)
+
+cancel_batch_job(job_id)
+
+Requirements:
+
+- Accept multiple uploaded files.
+- Generate a unique batch job ID.
+- Capture uploaded bytes and metadata.
+- Return the job ID immediately after successful job creation.
+- Process files in background workers.
+- Keep Streamlit responsive.
+- Reuse actual extraction methods.
+- Reuse actual chunking methods.
+- Reuse actual embedding methods.
+- Reuse actual Supabase storage methods.
+- Track individual file status.
+- Track real processing progress.
+- Detect duplicates using SHA-256.
+- Prevent duplicate document and chunk insertion.
+- Retry failed files without reprocessing successful files.
+- Persist job and file status in Supabase.
+- Support safe cancellation.
+- Handle exceptions and database failures.
+
+Use a persistent job queue if the existing deployment requires multiple workers or process recovery.
+
+Do not use mock processing, fake progress or local-only job storage.
+
+==================================================
+12. FEATURE 11: INVESTIGATION REPORT GENERATOR
+==================================================
+
+Create a unified investigation report engine.
+
+The report must contain:
+
+1. Investigation overview.
+2. Direct answer.
+3. Established observations.
+4. Allegations.
+5. Evidence summary.
+6. Person-specific analysis.
+7. Event timeline.
+8. Contradictions.
+9. Alternative hypotheses.
+10. Historical case comparisons.
+11. Missing evidence.
+12. Unresolved questions.
+13. Limitations.
+14. Source references.
+15. Investigator review status.
+
+Use these conclusion statuses:
+
+SUPPORTED
+PARTLY_SUPPORTED
+DISPUTED
+INSUFFICIENT_SOURCE_INFORMATION
+
+Every important factual claim must be traceable to an original source.
+
+Generate reports in a professional, readable format.
+
+==================================================
+13. HOLOGRAPHIC DIGITAL USER INTERFACE
+==================================================
+
+Upgrade my existing CrimeGraph AI frontend.
+
+I want a futuristic digital investigation command center.
+
+Visual direction:
+
+- Dark navy and black background.
+- Cyan and electric-blue holographic lighting.
+- Glowing interface borders.
+- Futuristic typography.
+- Interactive 3D-style knowledge graph.
+- Animated neural network effects.
+- Holographic evidence panels.
+- Investigation timelines.
+- CCTV observation panels.
+- Historical research sidebar.
+- Super Brain visualization.
+
+Main navigation:
+
+1. Dashboard.
+2. New Investigation.
+3. Historical Case Library.
+4. Evidence Intelligence.
+5. Knowledge Graph.
+6. Timeline Reconstruction.
+7. Contradiction Analysis.
+8. Hypothesis Intelligence.
+9. Suspect and Witness Intelligence.
+10. Digital and CCTV Intelligence.
+11. Investigation Reports.
+
+The dashboard must display actual database information.
+
+Do not use hardcoded case counts, invented evidence or fake graph relationships.
+
+Connect every interface component to the real backend.
+
+The visual design should be premium, responsive and professional.
+
+==================================================
+14. TECHNICAL ARCHITECTURE
+==================================================
+
+Preserve my existing technology stack wherever possible.
+
+Use my existing:
+
+- Gemini integration.
+- Supabase PostgreSQL.
+- pgvector.
+- Python backend.
+- Existing Streamlit interface or existing frontend.
+- Current document extraction pipeline.
+
+Use:
+
+- Hybrid retrieval.
+- Structured database models.
+- Source-aware retrieval.
+- Background workers.
+- Controlled concurrency.
+- Batched embeddings.
+- Efficient database inserts.
+- Proper error handling.
+- Audit logging.
+
+Inspect existing schemas before creating migrations.
+
+Do not expose API keys, Supabase service-role keys or database passwords.
+
+Do not create a second application or replace functioning modules without justification.
+
+==================================================
+15. DEVELOPMENT AND TESTING
+==================================================
+
+Implement the features in phases.
+
+PHASE 1:
+Inspect the existing project and document the architecture.
+
+PHASE 2:
+Implement Super Brain and module interfaces.
+
+PHASE 3:
+Complete historical document ingestion and Hybrid RAG.
+
+PHASE 4:
+Implement evidence intelligence and knowledge graph.
+
+PHASE 5:
+Implement timeline, contradiction and hypothesis intelligence.
+
+PHASE 6:
+Implement suspect, witness and digital/CCTV intelligence.
+
+PHASE 7:
+Implement report generation.
+
+PHASE 8:
+Integrate the holographic frontend.
+
+PHASE 9:
+Perform complete end-to-end testing.
+
+Test:
+
+- Multiple document uploads.
+- Duplicate detection.
+- Background processing.
+- Failed-document retries.
+- Supabase persistence.
+- Historical RAG retrieval.
+- Page-level citations.
+- Knowledge graph relationships.
+- Timeline reconstruction.
+- Contradiction detection.
+- Alternative hypotheses.
+- Report generation.
+- UI responsiveness.
+
+Use actual Supabase operations and real document processing.
+
+Synthetic scenarios can be used for controlled tests, but they must never be presented as proof of production functionality.
+
+After each phase, provide:
+
+- Files created.
+- Files modified.
+- Functions implemented.
+- Database changes.
+- Tests executed.
+- Actual test results.
+- Remaining issues.
+
+==================================================
+16. FINAL ACCEPTANCE CRITERIA
+==================================================
+
+CrimeGraph AI must operate as one integrated system.
+
+An investigator should be able to:
+
+1. Upload historical case documents.
+2. Upload new investigation documents.
+3. Automatically process documents.
+4. Search historical cases.
+5. Ask Super Brain questions.
+6. Examine evidence and relationships.
+7. Explore an interactive knowledge graph.
+8. Reconstruct timelines.
+9. Detect contradictions.
+10. Compare alternative explanations.
+11. Examine suspect and witness records.
+12. Analyze digital and CCTV material.
+13. Generate source-supported reports.
+
+The application must preserve its existing working functionality.
+
+No mock intelligence.
+No invented evidence.
+No fabricated citations.
+No fake processing progress.
+No unsupported conclusions.
+
+FINAL INSTRUCTION:
+
+First inspect my actual CrimeGraph AI project.
+
+Then prepare a codebase-specific implementation plan.
+
+Implement the 11 features in phases, reusing existing functions and database structures.
+
+Do not stop after creating the frontend.
+
+Connect the features to the actual Gemini and Supabase backend.
+
+Test the complete workflow.
+
+My goal is a genuine, integrated, evidence-driven CRIMEGRAPH AI SUPER BRAIN with a premium holographic digital interface.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-10T15:52:14+05:30.
+</ADDITIONAL_METADATA>

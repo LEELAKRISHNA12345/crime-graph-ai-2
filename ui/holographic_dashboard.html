@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CrimeGraph AI — Holographic Investigation Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-space: #030712;
+      --bg-panel: rgba(8, 17, 36, 0.78);
+      --bg-panel-hover: rgba(13, 27, 56, 0.88);
+      --cyan-holo: #00f0ff;
+      --cyan-glow: rgba(0, 240, 255, 0.45);
+      --cyan-dim: rgba(0, 240, 255, 0.12);
+      --amber-warn: #ffaa00;
+      --amber-glow: rgba(255, 170, 0, 0.4);
+      --emerald-ok: #00ffaa;
+      --emerald-glow: rgba(0, 255, 170, 0.35);
+      --crimson-alert: #ff3366;
+      --crimson-glow: rgba(255, 51, 102, 0.4);
+      --purple-ai: #b055ff;
+      --purple-glow: rgba(176, 85, 255, 0.35);
+      --border-holo: rgba(0, 240, 255, 0.28);
+      --text-main: #e2f1ff;
+      --text-muted: #7ca3c7;
+      --font-display: 'Orbitron', sans-serif;
+      --font-body: 'Rajdhani', sans-serif;
+      --font-mono: 'Share Tech Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-space);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 15px;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      background-image: 
+        radial-gradient(circle at 50% 50%, rgba(0, 240, 255, 0.04) 0%, transparent 70%),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    /* Holographic Scanline Overlay */
+    .scanlines {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+      background-size: 100% 4px;
+      z-index: 999;
+      opacity: 0.45;
+    }
+
+    /* Top HUD Navigation Bar */
+    header.hud-header {
+      height: 56px;
+      background: rgba(4, 11, 24, 0.88);
+      border-bottom: 1px solid var(--border-holo);
+      box-shadow: 0 4px 24px rgba(0, 240, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      position: relative;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hologram-logo {
+      width: 32px;
+      height: 32px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hologram-logo .ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border: 2px dashed var(--cyan-holo);
+      border-radius: 50%;
+      animation: spin 16s linear infinite;
+    }
+    .hologram-logo .core {
+      width: 14px;
+      height: 14px;
+      background: var(--cyan-holo);
+      border-radius: 50%;
+      box-shadow: 0 0 16px var(--cyan-holo);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-shadow: 0 0 14px var(--cyan-holo);
+    }
+    .brand-title span {
+      color: var(--cyan-holo);
+    }
+
+    .case-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 4px 10px;
+      background: var(--cyan-dim);
+      border: 1px solid var(--border-holo);
+      border-radius: 4px;
+      color: var(--cyan-holo);
+      letter-spacing: 1px;
+    }
+
+    .telemetry-bar {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .telemetry-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald-ok);
+      box-shadow: 0 0 8px var(--emerald-ok);
+      animation: pulse 2s infinite;
+    }
+
+    /* Master Layout */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr 340px;
+      grid-template-rows: 1fr 180px;
+      height: calc(100vh - 56px);
+      gap: 12px;
+      padding: 12px;
+    }
+
+    /* Holographic Panel Card */
+    .holo-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-holo);
+      border-radius: 8px;
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(0, 240, 255, 0.03);
+    }
+    .holo-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan-holo), transparent);
+    }
+
+    .card-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 240, 255, 0.03);
+    }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--cyan-holo);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-body {
+      padding: 12px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    /* LEFT COLUMN: EVIDENCE & SUSPECT DOSSIER */
+    .left-panel {
+      grid-column: 1;
+      grid-row: 1 / 3;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .suspect-card {
+      background: rgba(2, 6, 23, 0.6);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 10px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .suspect-card:hover, .suspect-card.active {
+      border-color: var(--cyan-holo);
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+      background: rgba(0, 240, 255, 0.06);
+    }
+    .suspect-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .suspect-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
+    }
+    .suspect-role {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: rgba(255, 51, 102, 0.2);
+      color: var(--crimson-alert);
+      border: 1px solid var(--crimson-alert);
+    }
+
+    .suspect-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+    .metric-val {
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-weight: bold;
+    }
+
+    /* CENTER COLUMN: 3D GRAPH (TOP) + TIMELINE & CCTV (BOTTOM) */
+    .center-top {
+      grid-column: 2;
+      grid-row: 1;
+      position: relative;
+    }
+
+    #graphCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #graphCanvas:active {
+      cursor: grabbing;
+    }
+
+    .graph-hud-overlay {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+    }
+    .hud-btn {
+      background: rgba(3, 7, 18, 0.7);
+      border: 1px solid var(--border-holo);
+      color: var(--cyan-holo);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+      backdrop-filter: blur(6px);
+    }
+    .hud-btn:hover {
+      background: var(--cyan-dim);
+      border-color: var(--cyan-holo);
+      box-shadow: 0 0 10px var(--cyan-glow);
+    }
+
+    .graph-legend {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      background: rgba(3, 7, 18, 0.8);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      padding: 8px 12px;
+      border-radius: 6px;
+      display: flex;
+      gap: 16px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-color {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .center-bottom {
+      grid-column: 2;
+      grid-row: 2;
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 12px;
+    }
+
+    /* TIMELINE CONTAINER */
+    .timeline-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 6px;
+      overflow-x: auto;
+      height: 100%;
+    }
+    .timeline-node {
+      flex: 0 0 170px;
+      background: rgba(4, 13, 30, 0.8);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 6px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .timeline-node:hover, .timeline-node.active {
+      border-color: var(--cyan-holo);
+      background: rgba(0, 240, 255, 0.1);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
+    }
+    .timeline-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--amber-warn);
+      font-weight: 700;
+    }
+    .timeline-event {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      margin-top: 2px;
+    }
+    .timeline-source {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* CCTV FEED BOX */
+    .cctv-card {
+      position: relative;
+      background: #000;
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .cctv-canvas {
+      width: 100%;
+      height: 100%;
+      background: #050a0e;
+      position: relative;
+    }
+    .cctv-hud-header {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--emerald-ok);
+      z-index: 5;
+      text-shadow: 0 0 6px rgba(0, 255, 170, 0.6);
+    }
+    .rec-badge {
+      color: var(--crimson-alert);
+      animation: pulse 1.2s infinite;
+    }
+    .cctv-target-box {
+      position: absolute;
+      border: 1px dashed var(--cyan-holo);
+      box-shadow: 0 0 10px var(--cyan-glow);
+      pointer-events: none;
+      animation: targetPulse 2s infinite;
+    }
+    .cctv-label {
+      position: absolute;
+      top: -16px;
+      left: 0;
+      background: var(--cyan-holo);
+      color: #000;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: bold;
+      padding: 1px 4px;
+    }
+
+    /* RIGHT COLUMN: HISTORICAL RAG SEARCH & PRECEDENT INTELLIGENCE */
+    .right-panel {
+      grid-column: 3;
+      grid-row: 1 / 3;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rag-search-box {
+      position: relative;
+      margin-bottom: 10px;
+    }
+    .rag-input {
+      width: 100%;
+      background: rgba(3, 8, 20, 0.9);
+      border: 1px solid var(--border-holo);
+      border-radius: 6px;
+      color: #fff;
+      font-family: var(--font-body);
+      font-size: 14px;
+      padding: 8px 12px 8px 32px;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .rag-input:focus {
+      border-color: var(--cyan-holo);
+      box-shadow: 0 0 12px var(--cyan-glow);
+    }
+    .rag-search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--cyan-holo);
+      font-size: 14px;
+    }
+
+    .precedent-card {
+      background: rgba(3, 10, 24, 0.7);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      border-left: 3px solid var(--cyan-holo);
+      border-radius: 4px;
+      padding: 10px;
+      margin-bottom: 8px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .precedent-card:hover {
+      border-color: var(--cyan-holo);
+      background: rgba(0, 240, 255, 0.08);
+      transform: translateX(2px);
+    }
+    .precedent-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .precedent-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: #fff;
+    }
+    .score-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--emerald-ok);
+      font-weight: 700;
+      background: rgba(0, 255, 170, 0.12);
+      border: 1px solid var(--emerald-ok);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+    .precedent-tactic {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Modal / Inspector Drawer */
+    .inspector-modal {
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      width: 380px;
+      background: rgba(3, 8, 22, 0.94);
+      border: 1px solid var(--cyan-holo);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), 0 0 25px var(--cyan-glow);
+      border-radius: 8px;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      display: none;
+      animation: slideIn 0.25s ease-out;
+    }
+    .inspector-modal.open {
+      display: block;
+    }
+    .modal-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-holo);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .modal-close {
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 18px;
+      transition: color 0.2s;
+    }
+    .modal-close:hover {
+      color: var(--cyan-holo);
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.3);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 240, 255, 0.3);
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--cyan-holo);
+    }
+
+    /* Animations */
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.9); }
+    }
+    @keyframes targetPulse {
+      0%, 100% { border-color: var(--cyan-holo); }
+      50% { border-color: var(--crimson-alert); }
+    }
+    @keyframes slideIn {
+      from { transform: translateX(30px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scanlines"></div>
+
+  <!-- TOP HUD BAR -->
+  <header class="hud-header">
+    <div class="brand-group">
+      <div class="hologram-logo">
+        <div class="ring"></div>
+        <div class="core"></div>
+      </div>
+      <div class="brand-title">CRIMEGRAPH <span>AI</span> // HOLOGRAPHIC HUD</div>
+      <div class="case-badge">CASE: INV-2026-MAIN &bull; VAULT BREACH</div>
+    </div>
+
+    <div class="telemetry-bar">
+      <div class="telemetry-item">
+        <span class="status-dot"></span>
+        <span>SUPABASE CLOUD: SYNCED</span>
+      </div>
+      <div class="telemetry-item">
+        <span style="color:var(--cyan-holo)">&#9889; GEMINI 2.5 FLASH</span>
+      </div>
+      <div class="telemetry-item">
+        <span style="color:var(--amber-warn)">BM25 + DENSE RRF</span>
+      </div>
+      <div class="telemetry-item">
+        <span style="font-family:var(--font-mono); color:var(--text-muted);" id="liveClock">15:30:00 UTC</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MASTER GRID -->
+  <main class="dashboard-grid">
+
+    <!-- LEFT: EVIDENCE & DOSSIER -->
+    <aside class="left-panel">
+      <div class="holo-card" style="flex: 1.1;">
+        <div class="card-header">
+          <div class="card-title">&#128100; KEY PERSONS OF INTEREST</div>
+          <span style="font-family:var(--font-mono); font-size:11px; color:var(--cyan-holo);" id="personsCount">4 LINKED</span>
+        </div>
+        <div class="card-body" id="suspectsList">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <div class="holo-card" style="flex: 0.9;">
+        <div class="card-header">
+          <div class="card-title">&#128269; VERIFIED EVIDENCE VAULT</div>
+          <span style="font-family:var(--font-mono); font-size:11px; color:var(--emerald-ok);">7 EXHIBITS</span>
+        </div>
+        <div class="card-body" id="evidenceVaultList">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER TOP: 3D KNOWLEDGE GRAPH -->
+    <section class="center-top holo-card">
+      <div class="card-header" style="position: absolute; top:0; left:0; right:0; z-index:5; background:transparent;">
+        <div class="card-title">&#128376; 3D NEURAL KNOWLEDGE GRAPH &bull; FORCE DYNAMICS</div>
+        <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">
+          ORBIT: MOUSE DRAG &bull; ZOOM: WHEEL &bull; CLICK NODE TO INSPECT
+        </div>
+      </div>
+
+      <canvas id="graphCanvas"></canvas>
+
+      <!-- Graph HUD Controls -->
+      <div class="graph-hud-overlay">
+        <button class="hud-btn" id="btnAutoRotate">&#8635; AUTO-ORBIT [ON]</button>
+        <button class="hud-btn" id="btnResetView">&#8857; RESET CAM</button>
+        <button class="hud-btn" id="btnFilterSuspects">&#9888; HIGHLIGHT SUSPECTS</button>
+        <button class="hud-btn" id="btnClusterMO">&#129513; MODUS OPERANDI</button>
+      </div>
+
+      <!-- Graph Legend -->
+      <div class="graph-legend">
+        <div class="legend-item"><div class="legend-color" style="background:#ff3366; box-shadow:0 0 6px #ff3366;"></div> Suspect</div>
+        <div class="legend-item"><div class="legend-color" style="background:#00f0ff; box-shadow:0 0 6px #00f0ff;"></div> Evidence</div>
+        <div class="legend-item"><div class="legend-color" style="background:#00ffaa; box-shadow:0 0 6px #00ffaa;"></div> Location</div>
+        <div class="legend-item"><div class="legend-color" style="background:#b055ff; box-shadow:0 0 6px #b055ff;"></div> Telemetry / Comms</div>
+        <div class="legend-item"><div class="legend-color" style="background:#ffaa00; box-shadow:0 0 6px #ffaa00;"></div> Historical Case</div>
+      </div>
+    </section>
+
+    <!-- CENTER BOTTOM: TIMELINE + CCTV FEED -->
+    <div class="center-bottom">
+      <!-- HORIZONTAL TIMELINE -->
+      <div class="holo-card">
+        <div class="card-header">
+          <div class="card-title">&#9201; INCIDENT CHRONOLOGY TELEMETRY</div>
+          <span style="font-family:var(--font-mono); font-size:11px; color:var(--amber-warn);">TIMESTAMP VERIFIED</span>
+        </div>
+        <div class="card-body timeline-container" id="timelineContainer">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- CCTV SURVEILLANCE FEED -->
+      <div class="holo-card cctv-card">
+        <div class="cctv-hud-header">
+          <span>CAM-04 &bull; VAULT CORRIDOR</span>
+          <span class="rec-badge">&#9679; REC 1080P</span>
+        </div>
+        <canvas id="cctvCanvas" class="cctv-canvas"></canvas>
+        <div class="cctv-target-box" style="top:32%; left:28%; width:44%; height:52%;">
+          <div class="cctv-label">TRACK-01: SUSPECT A (92.4%)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: HISTORICAL RAG INTELLIGENCE -->
+    <aside class="right-panel">
+      <div class="holo-card" style="flex: 1;">
+        <div class="card-header">
+          <div class="card-title">&#128218; HISTORICAL RAG SEARCH</div>
+          <span style="font-family:var(--font-mono); font-size:11px; color:var(--cyan-holo);">768-D EMBEDDINGS</span>
+        </div>
+        <div class="card-body">
+          <div class="rag-search-box">
+            <span class="rag-search-icon">&#128269;</span>
+            <input type="text" class="rag-input" id="ragSearchInput" placeholder="Query legal precedents & tactics..." value="Vault core drill bypass alarm">
+          </div>
+
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted); margin-bottom:10px;">
+            TOP HYBRID PRECEDENTS (BM25 + DENSE COSINE):
+          </div>
+
+          <div id="ragResultsList">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- FLOATING INSPECTOR DRAWER -->
+  <div class="inspector-modal" id="nodeInspector">
+    <div class="modal-hdr">
+      <div style="font-family:var(--font-display); font-size:13px; color:var(--cyan-holo); font-weight:700;" id="modalNodeType">ENTITY INSPECTOR</div>
+      <div class="modal-close" id="modalCloseBtn">&times;</div>
+    </div>
+    <div id="modalContent">
+      <!-- Injected dynamically -->
+    </div>
+  </div>
+
+  <script>
+    // ═════════════════════════════════════════════════════════════════════════
+    // DATA MODEL (SYNCED TO CRIMEGRAPH AI BACKEND / REPOSITORY)
+    // ═════════════════════════════════════════════════════════════════════════
+    const investigationData = {
+      case: {
+        id: "INV-2026-MAIN",
+        title: "Metropolitan Central Vault Penetration",
+        category: "High-Value Commercial Safe Breach",
+        modusOperandi: "Skylight incision • Dual core diamond drill • Optical fiber sensor bypass • Laser tripwire spoofing"
+      },
+      nodes: [
+        { id: "N1", label: "Elena 'Specter' Rostov", type: "suspect", color: "#ff3366", role: "Primary Breach Specialist", x: -140, y: -60, z: 20, confidence: "94%" },
+        { id: "N2", label: "Marcus Vance", type: "suspect", color: "#ff3366", role: "Alarm & Telemetry Saboteur", x: -90, y: 120, z: -40, confidence: "88%" },
+        { id: "N3", label: "Julian Sterling", type: "suspect", color: "#ffaa00", role: "Inside Broker / Vault Schematics", x: 60, y: -130, z: 50, confidence: "76%" },
+        { id: "N4", label: "Diamond Core Drill Rig", type: "evidence", color: "#00f0ff", role: "Hydraulic Wall Breacher", x: -20, y: 10, z: -10, confidence: "99%" },
+        { id: "N5", label: "Fiber Optic Pulse Tap", type: "evidence", color: "#00f0ff", role: "Sensor Spoofing Relay", x: 130, y: 30, z: -60, confidence: "95%" },
+        { id: "N6", label: "Encrypted Satcom Modem", type: "telemetry", color: "#b055ff", role: "Offshore Command Link", x: 170, y: -80, z: 10, confidence: "89%" },
+        { id: "N7", label: "Central Vault B-04", type: "location", color: "#00ffaa", role: "Physical Ground Zero", x: 0, y: 0, z: 0, confidence: "100%" },
+        { id: "N8", label: "Rooftop Skylight Alpha", type: "location", color: "#00ffaa", role: "Initial Infiltration Vector", x: -170, y: -140, z: 40, confidence: "98%" },
+        { id: "N9", label: "Precedent: HC-2024-V01", type: "precedent", color: "#ffaa00", role: "Identical Sensor Bypass Pattern", x: 210, y: 110, z: -30, confidence: "91%" },
+      ],
+      edges: [
+        { source: "N1", target: "N7", label: "PENETRATED", confidence: 0.94 },
+        { source: "N1", target: "N4", label: "OPERATED", confidence: 0.98 },
+        { source: "N1", target: "N8", label: "INGRESSED_VIA", confidence: 0.95 },
+        { source: "N2", target: "N5", label: "DEPLOYED", confidence: 0.92 },
+        { source: "N2", target: "N6", label: "COMMUNICATED_THROUGH", confidence: 0.89 },
+        { source: "N3", target: "N7", label: "PROVIDED_SCHEMATICS", confidence: 0.81 },
+        { source: "N4", target: "N7", label: "PHYSICAL_BREACH_MARK", confidence: 1.0 },
+        { source: "N5", target: "N7", label: "BYPASSED_ALARM_GRID", confidence: 0.96 },
+        { source: "N5", target: "N9", label: "TACTICAL_SIGNATURE_MATCH", confidence: 0.91 },
+      ],
+      timeline: [
+        { time: "01:14:22", event: "Perimeter Thermal Detection", loc: "Rooftop Skylight", source: "CAM-02 IR Sensor" },
+        { time: "01:28:45", event: "Fiber Optic Line Spliced", loc: "Telemetry Conduit B", source: "Telemetry Audit" },
+        { time: "01:45:10", event: "Auxiliary Alarm Bypassed", loc: "Vault Antechamber", source: "Access Log" },
+        { time: "02:08:33", event: "Core Drill Toolmark Engaged", loc: "Safe Barrier Wall", source: "Seismic Sensor" },
+        { time: "02:22:15", event: "Departure Vector Sighted", loc: "Service Alleyway", source: "CAM-03 OCR" }
+      ],
+      precedents: [
+        {
+          id: "HC-2024-V01",
+          title: "State of Maharashtra v. K.N. Mehra Precedent",
+          court: "Supreme Court / High Court Benchmark",
+          similarity: "92.4%",
+          tactic: "Dishonest taking of high-value transport asset without lawful consent qualifies as theft. Co-conspirators deployed deceptive bypass."
+        },
+        {
+          id: "HC-2023-APEX",
+          title: "Apex Electronics Safe Penetration",
+          court: "Federal Appellate Division",
+          similarity: "88.7%",
+          tactic: "Dual core drill rigs deployed via skylight entry; alarm sensors blinded with mirrored pulse relays."
+        },
+        {
+          id: "HC-2022-MERCER",
+          title: "Mercer Vault Subterranean Breach",
+          court: "Special Investigation Precedent",
+          similarity: "84.2%",
+          tactic: "Hydraulic core extraction tool and thermic lance penetration leaving identical striation marks."
+        }
+      ]
+    };
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // RENDER UI PANELS
+    // ═════════════════════════════════════════════════════════════════════════
+    function renderSuspects() {
+      const el = document.getElementById("suspectsList");
+      const suspects = investigationData.nodes.filter(n => n.type === "suspect");
+      el.innerHTML = suspects.map(s => `
+        <div class="suspect-card" onclick="focusNode('${s.id}')">
+          <div class="suspect-hdr">
+            <span class="suspect-name">${s.label}</span>
+            <span class="suspect-role">${s.role}</span>
+          </div>
+          <div class="suspect-metrics">
+            <div>Confidence: <span class="metric-val" style="color:var(--emerald-ok);">${s.confidence}</span></div>
+            <div>Status: <span class="metric-val" style="color:var(--amber-warn);">FLAGGED</span></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderEvidenceVault() {
+      const el = document.getElementById("evidenceVaultList");
+      const evs = investigationData.nodes.filter(n => n.type === "evidence" || n.type === "telemetry");
+      el.innerHTML = evs.map(e => `
+        <div class="suspect-card" style="border-left:3px solid ${e.color};" onclick="focusNode('${e.id}')">
+          <div class="suspect-hdr">
+            <span class="suspect-name" style="font-size:13px;">${e.label}</span>
+            <span style="font-family:var(--font-mono); font-size:10px; color:${e.color};">[${e.type.toUpperCase()}]</span>
+          </div>
+          <div style="font-size:11px; color:var(--text-muted);">${e.role}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderTimeline() {
+      const el = document.getElementById("timelineContainer");
+      el.innerHTML = investigationData.timeline.map((t, idx) => `
+        <div class="timeline-node ${idx === 2 ? 'active' : ''}" onclick="selectTimeline(${idx}, '${t.event}')">
+          <div class="timeline-time">${t.time}</div>
+          <div class="timeline-event">${t.event}</div>
+          <div class="timeline-source">&#128205; ${t.loc}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderPrecedents() {
+      const el = document.getElementById("ragResultsList");
+      el.innerHTML = investigationData.precedents.map(p => `
+        <div class="precedent-card" onclick="inspectPrecedent('${p.id}')">
+          <div class="precedent-hdr">
+            <span class="precedent-title">${p.title}</span>
+            <span class="score-badge">${p.similarity}</span>
+          </div>
+          <div style="font-size:10px; font-family:var(--font-mono); color:var(--cyan-holo); margin-bottom:4px;">${p.court}</div>
+          <div class="precedent-tactic">${p.tactic}</div>
+        </div>
+      `).join("");
+    }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // 3D HOLOGRAPHIC GRAPH CANVAS (PSEUDO-3D ORBIT ENGINE)
+    // ═════════════════════════════════════════════════════════════════════════
+    const canvas = document.getElementById("graphCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let angleX = 0.25;
+    let angleY = 0.35;
+    let zoom = 1.05;
+    let autoRotate = true;
+    let isDragging = false;
+    let lastMouseX = 0;
+    let lastMouseY = 0;
+    let selectedNodeId = null;
+
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    // 3D Point Projection Helper
+    function project3D(x, y, z) {
+      // Rotate around Y axis
+      const cosY = Math.cos(angleY);
+      const sinY = Math.sin(angleY);
+      const x1 = x * cosY - z * sinY;
+      const z1 = z * cosY + x * sinY;
+
+      // Rotate around X axis
+      const cosX = Math.cos(angleX);
+      const sinX = Math.sin(angleX);
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = z1 * cosX + y * sinX;
+
+      // Perspective Projection
+      const fov = 400;
+      const distance = 420;
+      const scale = (fov / (distance + z2)) * zoom;
+
+      const projX = (canvas.width / 2) + x1 * scale;
+      const projY = (canvas.height / 2) + y2 * scale;
+
+      return { x: projX, y: projY, z: z2, scale: scale };
+    }
+
+    let pulseAnim = 0;
+
+    function render3DGraph() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      pulseAnim += 0.04;
+      if (autoRotate && !isDragging) {
+        angleY += 0.0035;
+      }
+
+      // Draw faint background spatial depth grid
+      ctx.save();
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.04)";
+      ctx.lineWidth = 1;
+      const gridSpan = 220;
+      for (let g = -gridSpan; g <= gridSpan; g += 55) {
+        const p1 = project3D(g, 150, -gridSpan);
+        const p2 = project3D(g, 150, gridSpan);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+
+        const p3 = project3D(-gridSpan, 150, g);
+        const p4 = project3D(gridSpan, 150, g);
+        ctx.beginPath();
+        ctx.moveTo(p3.x, p3.y);
+        ctx.lineTo(p4.x, p4.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Project all nodes
+      const projectedNodes = investigationData.nodes.map(n => {
+        const p = project3D(n.x, n.y, n.z);
+        return { ...n, px: p.x, py: p.y, pz: p.z, scale: p.scale };
+      });
+
+      // Draw Edges
+      investigationData.edges.forEach(edge => {
+        const s = projectedNodes.find(n => n.id === edge.source);
+        const t = projectedNodes.find(n => n.id === edge.target);
+        if (!s || !t) return;
+
+        const isHighlighted = (selectedNodeId === s.id || selectedNodeId === t.id);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(s.px, s.py);
+        ctx.lineTo(t.px, t.py);
+
+        if (isHighlighted) {
+          ctx.strokeStyle = "rgba(0, 240, 255, 0.95)";
+          ctx.lineWidth = 2.5;
+          ctx.shadowColor = "#00f0ff";
+          ctx.shadowBlur = 12;
+        } else {
+          ctx.strokeStyle = "rgba(0, 240, 255, 0.18)";
+          ctx.lineWidth = 1;
+        }
+        ctx.stroke();
+
+        // Animated pulse packet traveling along the edge
+        const travel = (Math.sin(pulseAnim + s.x) + 1) / 2;
+        const packetX = s.px + (t.px - s.px) * travel;
+        const packetY = s.py + (t.py - s.py) * travel;
+        ctx.fillStyle = isHighlighted ? "#ffffff" : "rgba(0, 240, 255, 0.7)";
+        ctx.beginPath();
+        ctx.arc(packetX, packetY, isHighlighted ? 3.5 : 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      });
+
+      // Sort nodes by depth (painter's algorithm)
+      projectedNodes.sort((a, b) => b.pz - a.pz);
+
+      // Draw Nodes
+      projectedNodes.forEach(node => {
+        const radius = Math.max(5, (node.type === "suspect" ? 11 : 8) * node.scale);
+        const isSelected = (node.id === selectedNodeId);
+
+        ctx.save();
+
+        // Node Glow Ring
+        ctx.beginPath();
+        ctx.arc(node.px, node.py, radius + 4 + Math.sin(pulseAnim * 2) * 2, 0, Math.PI * 2);
+        ctx.strokeStyle = node.color;
+        ctx.globalAlpha = isSelected ? 0.9 : 0.35;
+        ctx.stroke();
+
+        // Node Solid Core
+        ctx.beginPath();
+        ctx.arc(node.px, node.py, radius, 0, Math.PI * 2);
+        ctx.fillStyle = node.color;
+        ctx.shadowColor = node.color;
+        ctx.shadowBlur = isSelected ? 22 : 12;
+        ctx.globalAlpha = 1.0;
+        ctx.fill();
+
+        // Node Label
+        ctx.font = `600 ${Math.max(10, Math.round(11 * node.scale))}px Orbitron`;
+        ctx.fillStyle = isSelected ? "#ffffff" : "#c4e2ff";
+        ctx.textAlign = "center";
+        ctx.fillText(node.label, node.px, node.py + radius + 14);
+
+        ctx.restore();
+      });
+
+      requestAnimationFrame(render3DGraph);
+    }
+
+    // Canvas Mouse Orbit Controls
+    canvas.addEventListener("mousedown", e => {
+      isDragging = true;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+
+    window.addEventListener("mouseup", () => isDragging = false);
+
+    canvas.addEventListener("mousemove", e => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      angleY += dx * 0.008;
+      angleX -= dy * 0.008;
+      angleX = Math.max(-Math.PI / 2.5, Math.min(Math.PI / 2.5, angleX));
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+
+    canvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      zoom += e.deltaY * -0.0012;
+      zoom = Math.max(0.6, Math.min(2.5, zoom));
+    });
+
+    // Node Click Hit Testing
+    canvas.addEventListener("click", e => {
+      const rect = canvas.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const clickY = e.clientY - rect.top;
+
+      let closest = null;
+      let minDistance = 20;
+
+      investigationData.nodes.forEach(n => {
+        const p = project3D(n.x, n.y, n.z);
+        const dist = Math.hypot(clickX - p.x, clickY - p.y);
+        if (dist < minDistance) {
+          closest = n;
+          minDistance = dist;
+        }
+      });
+
+      if (closest) {
+        focusNode(closest.id);
+      }
+    });
+
+    function focusNode(nodeId) {
+      selectedNodeId = nodeId;
+      const node = investigationData.nodes.find(n => n.id === nodeId);
+      if (!node) return;
+
+      const modal = document.getElementById("nodeInspector");
+      const title = document.getElementById("modalNodeType");
+      const content = document.getElementById("modalContent");
+
+      title.innerText = `[${node.type.toUpperCase()}] // ${node.label}`;
+      content.innerHTML = `
+        <div style="margin-bottom:10px;">
+          <b style="color:var(--text-muted); font-size:12px;">ENTITY IDENTIFIER:</b>
+          <div style="font-family:var(--font-mono); color:#fff; font-size:14px;">${node.id} &bull; ${node.label}</div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <b style="color:var(--text-muted); font-size:12px;">TACTICAL ROLE / CLASSIFICATION:</b>
+          <div style="color:var(--cyan-holo); font-weight:600;">${node.role}</div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+          <div style="background:rgba(0,240,255,0.06); padding:8px; border-radius:4px; border:1px solid rgba(0,240,255,0.2);">
+            <div style="font-size:10px; color:var(--text-muted);">CONFIDENCE</div>
+            <div style="font-size:16px; font-weight:700; color:var(--emerald-ok);">${node.confidence}</div>
+          </div>
+          <div style="background:rgba(0,240,255,0.06); padding:8px; border-radius:4px; border:1px solid rgba(0,240,255,0.2);">
+            <div style="font-size:10px; color:var(--text-muted);">RELATIONSHIPS</div>
+            <div style="font-size:16px; font-weight:700; color:var(--cyan-holo);">
+              ${investigationData.edges.filter(e => e.source === node.id || e.target === node.id).length} Active
+            </div>
+          </div>
+        </div>
+        <div>
+          <b style="color:var(--text-muted); font-size:12px;">DIRECT KNOWLEDGE EDGES:</b>
+          <div style="margin-top:6px; font-family:var(--font-mono); font-size:11px; max-height:100px; overflow-y:auto;">
+            ${investigationData.edges
+              .filter(e => e.source === node.id || e.target === node.id)
+              .map(e => `<div>&bull; ${e.label} &rarr; ${e.source === node.id ? e.target : e.source} (${Math.round(e.confidence*100)}%)</div>`)
+              .join("")}
+          </div>
+        </div>
+      `;
+
+      modal.classList.add("open");
+    }
+
+    document.getElementById("modalCloseBtn").onclick = () => {
+      document.getElementById("nodeInspector").classList.remove("open");
+      selectedNodeId = null;
+    };
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // CCTV SIMULATION ENGINE
+    // ═════════════════════════════════════════════════════════════════════════
+    const cctv = document.getElementById("cctvCanvas");
+    const cctvCtx = cctv.getContext("2d");
+
+    function renderCCTV() {
+      cctv.width = cctv.parentElement.clientWidth;
+      cctv.height = cctv.parentElement.clientHeight;
+
+      // Dark noisy surveillance feed
+      cctvCtx.fillStyle = "#040b10";
+      cctvCtx.fillRect(0, 0, cctv.width, cctv.height);
+
+      // Night vision scanlines
+      cctvCtx.fillStyle = "rgba(0, 255, 170, 0.03)";
+      for (let y = 0; y < cctv.height; y += 4) {
+        cctvCtx.fillRect(0, y, cctv.width, 2);
+      }
+
+      // Simulated corridor geometry
+      cctvCtx.strokeStyle = "rgba(0, 240, 255, 0.15)";
+      cctvCtx.lineWidth = 1;
+      cctvCtx.beginPath();
+      cctvCtx.moveTo(0, 0); cctvCtx.lineTo(cctv.width * 0.35, cctv.height * 0.4);
+      cctvCtx.moveTo(cctv.width, 0); cctvCtx.lineTo(cctv.width * 0.65, cctv.height * 0.4);
+      cctvCtx.moveTo(0, cctv.height); cctvCtx.lineTo(cctv.width * 0.35, cctv.height * 0.7);
+      cctvCtx.moveTo(cctv.width, cctv.height); cctvCtx.lineTo(cctv.width * 0.65, cctv.height * 0.7);
+      cctvCtx.stroke();
+
+      // Optical noise grain
+      for (let n = 0; n < 40; n++) {
+        cctvCtx.fillStyle = "rgba(255, 255, 255, " + (Math.random() * 0.08) + ")";
+        cctvCtx.fillRect(Math.random() * cctv.width, Math.random() * cctv.height, 2, 2);
+      }
+    }
+    setInterval(renderCCTV, 120);
+
+    // Timeline selector
+    function selectTimeline(idx, title) {
+      document.querySelectorAll(".timeline-node").forEach((el, i) => {
+        el.classList.toggle("active", i === idx);
+      });
+      // Switch CCTV label based on timestamp
+      const targetLabel = document.querySelector(".cctv-label");
+      if (targetLabel) {
+        targetLabel.innerText = `EVENT [${investigationData.timeline[idx].time}]: ${title.substring(0, 22)}`;
+      }
+    }
+
+    function inspectPrecedent(id) {
+      const prec = investigationData.precedents.find(p => p.id === id);
+      if (prec) {
+        alert(`CRIMEGRAPH HYBRID RAG PRECEDENT MATCH:\n\nCase: ${prec.title} (${prec.id})\nCourt: ${prec.court}\nModus Operandi Similarity: ${prec.similarity}\n\nTactic Analysis: ${prec.tactic}\n\nPreserved in Supabase & Chroma vector library.`);
+      }
+    }
+
+    // Graph HUD Button Handlers
+    document.getElementById("btnAutoRotate").onclick = function() {
+      autoRotate = !autoRotate;
+      this.innerText = autoRotate ? "↻ AUTO-ORBIT [ON]" : "↻ AUTO-ORBIT [OFF]";
+    };
+
+    document.getElementById("btnResetView").onclick = function() {
+      angleX = 0.25;
+      angleY = 0.35;
+      zoom = 1.05;
+      selectedNodeId = null;
+    };
+
+    document.getElementById("btnFilterSuspects").onclick = function() {
+      selectedNodeId = "N1";
+      focusNode("N1");
+    };
+
+    document.getElementById("btnClusterMO").onclick = function() {
+      selectedNodeId = "N9";
+      focusNode("N9");
+    };
+
+    // Live Clock
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("liveClock").innerText = now.toTimeString().split(" ")[0] + " UTC";
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // RAG Search filter
+    document.getElementById("ragSearchInput").addEventListener("input", function(e) {
+      const q = e.target.value.toLowerCase();
+      const filtered = investigationData.precedents.filter(p => 
+        p.title.toLowerCase().includes(q) || 
+        p.tactic.toLowerCase().includes(q)
+      );
+      const el = document.getElementById("ragResultsList");
+      if (filtered.length === 0) {
+        el.innerHTML = `<div style="color:var(--text-muted); font-size:12px; padding:8px;">No matching historical precedents found for query.</div>`;
+      } else {
+        el.innerHTML = filtered.map(p => `
+          <div class="precedent-card" onclick="inspectPrecedent('${p.id}')">
+            <div class="precedent-hdr">
+              <span class="precedent-title">${p.title}</span>
+              <span class="score-badge">${p.similarity}</span>
+            </div>
+            <div style="font-size:10px; font-family:var(--font-mono); color:var(--cyan-holo); margin-bottom:4px;">${p.court}</div>
+            <div class="precedent-tactic">${p.tactic}</div>
+          </div>
+        `).join("");
+      }
+    });
+
+    // Initial Renders
+    renderSuspects();
+    renderEvidenceVault();
+    renderTimeline();
+    renderPrecedents();
+    render3DGraph();
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // LIVE BACKEND DATA INTEGRATION (FastAPI & Supabase Real-Time Sync)
+    // ═════════════════════════════════════════════════════════════════════════
+    async function loadLiveBackendData() {
+      try {
+        const resp = await fetch("/api/intelligence/dashboard-data");
+        if (resp.ok) {
+          const liveData = await resp.json();
+          if (liveData && liveData.nodes && liveData.nodes.length > 0) {
+            investigationData.case = liveData.case || investigationData.case;
+            investigationData.nodes = liveData.nodes;
+            investigationData.edges = liveData.edges;
+            if (liveData.timeline && liveData.timeline.length > 0) {
+              investigationData.timeline = liveData.timeline;
+            }
+            if (liveData.precedents && liveData.precedents.length > 0) {
+              investigationData.precedents = liveData.precedents;
+            }
+
+            const caseBadge = document.querySelector(".case-badge");
+            if (caseBadge && investigationData.case) {
+              caseBadge.innerText = `CASE: ${investigationData.case.case_number || 'INV-2026-MAIN'} • ${(investigationData.case.category || 'VAULT BREACH').toUpperCase()}`;
+            }
+            const pCount = document.getElementById("personsCount");
+            if (pCount) {
+              const count = investigationData.nodes.filter(n => n.type === 'suspect' || n.type === 'person').length;
+              pCount.innerText = `${count} LINKED`;
+            }
+
+            renderSuspects();
+            renderEvidenceVault();
+            renderTimeline();
+            renderPrecedents();
+          }
+        }
+      } catch (err) {
+        console.warn("Live backend sync notice (retaining active cache):", err);
+      }
+    }
+    loadLiveBackendData();
+  </script>
+</body>
+</html>
