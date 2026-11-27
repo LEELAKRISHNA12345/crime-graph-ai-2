@@ -59,3 +59,5 @@ temp/
 
 # Temp test artifacts
 data_temp_*
+
+rebuild/data/evidence/

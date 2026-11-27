@@ -27,7 +27,10 @@ class DatabaseManager:
     def __init__(self, db_path: Optional[Path] = None):
         self.settings = get_settings()
         self.db_path = db_path or self.settings.LOCAL_DB_PATH
-        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
         self.supabase_client = None
         self._init_supabase()
         self.init_db()

@@ -15,7 +15,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 REBUILD_DIR = BACKEND_DIR.parent
 PROJECT_ROOT = REBUILD_DIR.parent
-EVIDENCE_STORAGE_DIR = REBUILD_DIR / "data" / "evidence"
+
+IS_VERCEL = os.environ.get("VERCEL") == "1" or os.environ.get("AWS_LAMBDA_FUNCTION_NAME") is not None
+if IS_VERCEL:
+    EVIDENCE_STORAGE_DIR = Path("/tmp/data/evidence")
+    DEFAULT_DB_PATH = Path("/tmp/data/crimegraph_v2.db")
+else:
+    EVIDENCE_STORAGE_DIR = REBUILD_DIR / "data" / "evidence"
+    DEFAULT_DB_PATH = REBUILD_DIR / "data" / "crimegraph_v2.db"
 
 
 class Settings(BaseSettings):
@@ -38,7 +45,7 @@ class Settings(BaseSettings):
     SUPABASE_ANON_KEY: Optional[str] = None
     SUPABASE_SERVICE_KEY: Optional[str] = None
     SUPABASE_DB_URL: Optional[str] = None
-    LOCAL_DB_PATH: Path = REBUILD_DIR / "data" / "crimegraph_v2.db"
+    LOCAL_DB_PATH: Path = DEFAULT_DB_PATH
 
     # Neo4j Graph Database
     NEO4J_URI: str = "bolt://localhost:7687"
@@ -64,5 +71,8 @@ class Settings(BaseSettings):
 
 
 def get_settings() -> Settings:
-    os.makedirs(EVIDENCE_STORAGE_DIR, exist_ok=True)
+    try:
+        os.makedirs(EVIDENCE_STORAGE_DIR, exist_ok=True)
+    except OSError:
+        pass
     return Settings()
