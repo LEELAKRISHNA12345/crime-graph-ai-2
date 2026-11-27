@@ -6,6 +6,7 @@ Core Configuration module using pydantic-settings.
 from __future__ import annotations
 
 import os
+import tempfile
 from pathlib import Path
 from typing import Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -18,8 +19,9 @@ PROJECT_ROOT = REBUILD_DIR.parent
 
 IS_VERCEL = os.environ.get("VERCEL") == "1" or os.environ.get("AWS_LAMBDA_FUNCTION_NAME") is not None
 if IS_VERCEL:
-    EVIDENCE_STORAGE_DIR = Path("/tmp/data/evidence")
-    DEFAULT_DB_PATH = Path("/tmp/data/crimegraph_v2.db")
+    temp_base = Path(tempfile.gettempdir()) / "crimegraph"
+    EVIDENCE_STORAGE_DIR = temp_base / "evidence"
+    DEFAULT_DB_PATH = temp_base / "crimegraph_v2.db"
 else:
     EVIDENCE_STORAGE_DIR = REBUILD_DIR / "data" / "evidence"
     DEFAULT_DB_PATH = REBUILD_DIR / "data" / "crimegraph_v2.db"

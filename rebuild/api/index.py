@@ -7,29 +7,27 @@ from __future__ import annotations
 
 import os
 import sys
+import types
 from pathlib import Path
 
 CURRENT_DIR = Path(__file__).resolve().parent
-REBUILD_DIR = CURRENT_DIR.parent
-ROOT_DIR = REBUILD_DIR.parent
-CWD = Path.cwd()
+TASK_DIR = CURRENT_DIR.parent
 
-for candidate in [ROOT_DIR, REBUILD_DIR, CWD, CURRENT_DIR, REBUILD_DIR / "backend"]:
+# Ensure root and task directory are in sys.path
+for candidate in [TASK_DIR, CURRENT_DIR]:
     candidate_str = str(candidate)
     if candidate.exists() and candidate_str not in sys.path:
         sys.path.insert(0, candidate_str)
 
+# Ensure 'rebuild' module alias exists if running inside rebuild root
+if "rebuild" not in sys.modules:
+    rebuild_mod = types.ModuleType("rebuild")
+    rebuild_mod.__path__ = [str(TASK_DIR)]
+    sys.modules["rebuild"] = rebuild_mod
+
 os.environ.setdefault("VERCEL", "1")
 
-try:
-    from rebuild.backend.app.main import app as fastapi_app
-except ModuleNotFoundError:
-    try:
-        from backend.app.main import app as fastapi_app
-    except ModuleNotFoundError:
-        task_contents = [p.name for p in REBUILD_DIR.iterdir()] if REBUILD_DIR.exists() else []
-        raise ModuleNotFoundError(
-            f"Failed to import CrimeGraph backend in rebuild scope. sys.path={sys.path}, contents={task_contents}"
-        )
+# Import the FastAPI application
+from rebuild.backend.app.main import app as fastapi_app
 
 app = fastapi_app
